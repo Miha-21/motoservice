@@ -54,7 +54,7 @@ Seed ustvari tri račune z geslom `motoservice123` (samo za lokalni razvoj):
 |---|---|
 | `npm run lint` | preveri slog kode |
 | `npm test` | enotski testi |
-| `npm run test:e2e` | testi e2e (potrebujejo zagnano bazo) |
+| `npm run test:e2e` | testi e2e (potrebujejo zagnano bazo, tečejo v ločeni bazi `motoservice_test`) |
 | `npm run db:migrate -- --name <ime>` | ustvari novo migracijo po spremembi sheme |
 
 ### Baza
