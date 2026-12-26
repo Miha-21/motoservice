@@ -5,7 +5,14 @@ import {
   setAccessToken,
   startSession,
 } from './session';
-import type { MotorcycleListItem, Tokens, UserProfile } from './types';
+import type {
+  Motorcycle,
+  MotorcycleListItem,
+  NextDue,
+  Service,
+  Tokens,
+  UserProfile,
+} from './types';
 
 const BASE_URL = (
   import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1'
@@ -126,3 +133,16 @@ export const getProfile = () => request<UserProfile>('/users/me');
 
 export const getMotorcycles = () =>
   request<MotorcycleListItem[]>('/motorcycles');
+
+const motorcyclePath = (id: string) => `/motorcycles/${encodeURIComponent(id)}`;
+
+export const getMotorcycle = (id: string) =>
+  request<Motorcycle>(motorcyclePath(id));
+
+/** Najnujnejši poseg je prvi. */
+export const getSchedule = (id: string) =>
+  request<NextDue[]>(`${motorcyclePath(id)}/schedule`);
+
+/** Najnovejši servis je prvi. */
+export const getServices = (id: string) =>
+  request<Service[]>(`${motorcyclePath(id)}/services`);

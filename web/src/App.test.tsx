@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 import { endSession, getRefreshToken, startSession } from './api/session';
+import { type Handler, mockApi } from './test-api';
 
 const owner = { firstName: 'Ana', lastName: 'Novak', role: 'OWNER' };
 const motorcycle = {
@@ -23,25 +24,6 @@ const motorcycle = {
   },
 };
 const unauthorized = { status: 401, body: { message: 'Prijava je potrebna.' } };
-
-type Reply = { status?: number; body: unknown };
-type Handler = (init: { token?: string; body?: unknown }) => Reply;
-
-/** Nadomesti zaledje; vrne seznam klicev v obliki »METODA pot«. */
-function mockApi(handlers: Record<string, Handler>): string[] {
-  const calls: string[] = [];
-  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
-    const call = `${init.method} ${url.replace('http://api.test/api/v1', '')}`;
-    calls.push(call);
-    const headers = init.headers as Record<string, string>;
-    const { status = 200, body } = handlers[call]({
-      token: headers.Authorization?.replace('Bearer ', ''),
-      body: init.body ? JSON.parse(init.body as string) : undefined,
-    });
-    return new Response(JSON.stringify(body), { status });
-  });
-  return calls;
-}
 
 const requires =
   (valid: string, body: unknown): Handler =>

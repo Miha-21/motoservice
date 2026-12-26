@@ -9,6 +9,7 @@ import { ApiError } from './api/client';
 import { subscribeToSession } from './api/session';
 import { RequireAuth } from './auth/RequireAuth';
 import { LoginPage } from './pages/LoginPage';
+import { MotorcycleDetailPage } from './pages/MotorcycleDetailPage';
 import { MotorcyclesPage } from './pages/MotorcyclesPage';
 
 const queryConfig: QueryClientConfig = {
@@ -34,6 +35,7 @@ export function App() {
         <Route path="/prijava" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
           <Route path="/" element={<MotorcyclesPage />} />
+          <Route path="/motocikli/:id" element={<MotorcycleDetailPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
