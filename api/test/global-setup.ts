@@ -19,6 +19,6 @@ export default function globalSetup() {
   // V produkcijskem načinu seed vpiše samo šifrant, brez demo podatkov.
   execSync('npx prisma db seed', {
     stdio: 'pipe',
-    env: { ...process.env, NODE_ENV: 'production', SEED_DEMO: 'false' },
+    env: { ...process.env, NODE_ENV: 'production', DEMO_PASSWORD: '' },
   });
 }
