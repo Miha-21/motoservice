@@ -7,7 +7,13 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-const DEMO_PASSWORD = 'motoservice123';
+/**
+ * Geslo demo računov. V produkciji privzetega (javno znanega) gesla ni, zato
+ * se demo podatki tam vpišejo samo, če je nastavljen DEMO_PASSWORD.
+ */
+const demoPassword =
+  process.env.DEMO_PASSWORD ||
+  (process.env.NODE_ENV === 'production' ? undefined : 'motoservice123');
 
 const serviceTypes: Prisma.ServiceTypeCreateInput[] = [
   {
@@ -74,8 +80,8 @@ async function seedCatalog() {
   }
 }
 
-async function seedDemo() {
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+async function seedDemo(password: string) {
+  const passwordHash = await bcrypt.hash(password, 10);
   const upsertUser = (
     email: string,
     firstName: string,
@@ -182,13 +188,7 @@ async function seedDemo() {
 
 async function main() {
   await seedCatalog();
-  // Demo računi imajo javno znano geslo, zato v produkciji samo na izrecno zahtevo.
-  if (
-    process.env.NODE_ENV !== 'production' ||
-    process.env.SEED_DEMO === 'true'
-  ) {
-    await seedDemo();
-  }
+  if (demoPassword) await seedDemo(demoPassword);
 }
 
 main()

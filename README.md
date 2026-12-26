@@ -64,6 +64,23 @@ Seed ustvari tri račune z geslom `motoservice123` (samo za lokalni razvoj):
 Baza posluša na `localhost:5432` (uporabnik, geslo in ime baze: `motoservice`).
 Ustaviš jo z `docker compose down`. Z `docker compose down -v` izbrišeš tudi vse podatke v njej.
 
+## Namestitev (Render)
+
+Nastavitve so v [render.yaml](render.yaml): zaledje in baza PostgreSQL 16 v Frankfurtu.
+
+1. V [Render](https://dashboard.render.com/) izberi **New → Blueprint** in poveži ta repozitorij (veja `main`).
+2. Vpiši `DEMO_PASSWORD`, geslo za demo račune (vsaj 8 znakov, ne `motoservice123`).
+   Če ga pustiš praznega, se demo računi ne ustvarijo.
+3. Potrdi. Ključa za JWT in povezavo z bazo nastavi Render sam.
+4. Preveri `https://<naslov storitve>/api/v1/health` in `/api/docs`.
+
+Vsaka sprememba zaledja na `main` se namesti sama, ko CI uspe. Migracije in šifrant se posodobijo ob zagonu.
+
+Omejitve brezplačnega paketa:
+
+- Storitev po 15 minutah mirovanja zaspi, prvi naslednji klic zato traja približno minuto.
+- **Baza poteče 30 dni po nastanku.** Brez nadgradnje se 14 dni pozneje izbriše z vsemi podatki. Varnostnih kopij ni.
+
 ## Delo z Gitom
 
 Veje `feat/<ime>` in `fix/<ime>`, na `main` samo prek PR z vsaj enim pregledom in zelenim CI.

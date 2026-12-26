@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Namestitev na Render (Blueprint). Navodila: README.md, poglavje »Namestitev«.
+
+databases:
+  - name: motoservice-db
+    # Brezplačna baza poteče 30 dni po nastanku in nima varnostnih kopij.
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+    # Dostop samo iz omrežja Render, ne z interneta.
+    ipAllowList: []
+
+services:
+  - type: web
+    name: motoservice-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: api
+    # Namesti šele, ko je CI na veji main uspešen.
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run db:generate && npm run build
+    # Brezplačni paket nima preDeployCommand, zato migracije tečejo ob zagonu.
+    startCommand: npm run db:deploy && npm run db:seed && npm run start:prod
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: motoservice-db
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Več izvorov loči z vejico. Dodaj naslov spletnega odjemalca, ko bo nameščen.
+      - key: CORS_ORIGIN
+        value: http://localhost:5173
+      # Geslo demo računov, vpišeš ga v Render. Če je prazno, se ne ustvarijo.
+      - key: DEMO_PASSWORD
+        sync: false
