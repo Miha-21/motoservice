@@ -1,0 +1,38 @@
+# Skrivnosti in lokalna konfiguracija
+.env
+.env.*
+!.env.example
+
+# Node (api/, web/)
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Naložene priloge
+/api/uploads/
+
+# Generiran odjemalec Prisma
+/api/src/generated/
+
+# Android
+/android/.gradle/
+/android/**/build/
+/android/.kotlin/
+/android/local.properties
+/android/captures/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Urejevalniki in OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Claude Code (osebne nastavitve)
+.claude/settings.local.json
