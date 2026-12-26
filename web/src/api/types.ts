@@ -74,3 +74,25 @@ export interface Service {
   items: ServiceItem[];
   totalPrice: number | null;
 }
+
+export interface ServiceType {
+  id: string;
+  name: string;
+  category: string;
+  intervalKm: number | null;
+  intervalHours: number | null;
+  intervalMonths: number | null;
+}
+
+export interface NewService {
+  /** LLLL-MM-DD */
+  date: string;
+  km: number | null;
+  engineHours: number | null;
+  items: {
+    serviceTypeId: string;
+    parts: string | null;
+    price: number | null;
+  }[];
+  note: string | null;
+}
