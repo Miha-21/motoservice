@@ -1,2 +1,69 @@
-# motoservice
-MotoService project
+# MotoService
+
+Digitalna servisna knjižica za motocikle: lastnik vpisuje servise in stanje števca,
+aplikacija pa izračuna, kdaj je na vrsti naslednji poseg. Študentski projekt, UL FRI.
+
+## Struktura
+
+| Mapa | Vsebina |
+|---|---|
+| `api/` | zaledje (NestJS, Prisma, PostgreSQL) |
+| `web/` | spletni odjemalec (React, Vite) |
+| `android/` | aplikacija za Android (Kotlin, Jetpack Compose) |
+
+Obseg, podatkovni model, API in konvencije so opisani v [CLAUDE.md](CLAUDE.md).
+
+## Lokalni zagon
+
+Potrebuješ [Node.js 24 LTS](https://nodejs.org/) in [Docker Desktop](https://www.docker.com/products/docker-desktop/) (mora biti zagnan).
+
+1. Zaženi bazo iz korena repozitorija:
+
+   ```
+   docker compose up -d --wait
+   ```
+
+2. Pripravi konfiguracijo zaledja:
+
+   ```
+   cp api/.env.example api/.env
+   ```
+
+3. Postavi in zaženi zaledje:
+
+   ```
+   cd api
+   npm ci
+   npm run db:generate
+   npm run db:deploy
+   npm run db:seed
+   npm run start:dev
+   ```
+
+API je na <http://localhost:3000/api/v1>, dokumentacija Swagger pa na <http://localhost:3000/api/docs>.
+Aplikaciji v `web/` in `android/` še nista postavljeni.
+
+### Testni računi
+
+Seed ustvari tri račune z geslom `motoservice123` (samo za lokalni razvoj):
+`lastnik@example.com`, `delavnica@example.com` in `admin@example.com`.
+
+### Ukazi v `api/`
+
+| Ukaz | Kaj naredi |
+|---|---|
+| `npm run lint` | preveri slog kode |
+| `npm test` | enotski testi |
+| `npm run test:e2e` | testi e2e (potrebujejo zagnano bazo, tečejo v ločeni bazi `motoservice_test`) |
+| `npm run test:cov` | enotski in e2e testi s skupno pokritostjo (vsaj 70 %) |
+| `npm run typecheck` | preveri tipe, tudi v testih |
+| `npm run db:migrate -- --name <ime>` | ustvari novo migracijo po spremembi sheme |
+
+### Baza
+
+Baza posluša na `localhost:5432` (uporabnik, geslo in ime baze: `motoservice`).
+Ustaviš jo z `docker compose down`. Z `docker compose down -v` izbrišeš tudi vse podatke v njej.
+
+## Delo z Gitom
+
+Veje `feat/<ime>` in `fix/<ime>`, na `main` samo prek PR z vsaj enim pregledom in zelenim CI.

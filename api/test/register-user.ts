@@ -1,0 +1,47 @@
+import { randomUUID } from 'node:crypto';
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { App } from 'supertest/types';
+import type { TokensDto } from '../src/auth/dto/tokens.dto';
+import type { UserProfileDto } from '../src/users/dto/user-profile.dto';
+
+/** Ustvari in prijavi novega uporabnika ter vrne njegov odjemalec API. */
+export async function registerUser(
+  app: INestApplication<App>,
+  role: 'OWNER' | 'WORKSHOP' = 'OWNER',
+) {
+  const server = app.getHttpServer();
+  const credentials = {
+    email: `${randomUUID()}@example.com`,
+    password: 'varno-geslo',
+  };
+  const registered = await request(server)
+    .post('/api/v1/auth/register')
+    .send({
+      ...credentials,
+      firstName: 'Test',
+      lastName: 'Uporabnik',
+      role,
+      ...(role === 'WORKSHOP' && { workshopName: 'Delavnica' }),
+    })
+    .expect(201);
+  const login = await request(server)
+    .post('/api/v1/auth/login')
+    .send(credentials)
+    .expect(200);
+
+  const { accessToken } = login.body as TokensDto;
+  const send = (method: 'get' | 'post' | 'patch', path: string) =>
+    request(server)
+      [method](`/api/v1${path}`)
+      .set('Authorization', `Bearer ${accessToken}`);
+
+  return {
+    id: (registered.body as UserProfileDto).id,
+    get: (path: string) => send('get', path),
+    post: (path: string, body: object) => send('post', path).send(body),
+    patch: (path: string, body: object) => send('patch', path).send(body),
+  };
+}
+
+export type TestUser = Awaited<ReturnType<typeof registerUser>>;

@@ -1,0 +1,145 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  WORKSHOP
+  ADMIN
+}
+
+enum AccessStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+
+model User {
+  id            String           @id @default(uuid())
+  email         String           @unique
+  passwordHash  String
+  firstName     String
+  lastName      String
+  role          Role             @default(OWNER)
+  workshopName  String? // samo za WORKSHOP
+  motorcycles   Motorcycle[]     @relation("Owner")
+  accesses      WorkshopAccess[] @relation("Workshop")
+  servicesAdded Service[]        @relation("AddedBy")
+  createdAt     DateTime         @default(now())
+}
+
+model Motorcycle {
+  id           String            @id @default(uuid())
+  ownerId      String
+  owner        User              @relation("Owner", fields: [ownerId], references: [id])
+  make         String
+  model        String
+  year         Int
+  vin          String?
+  plate        String?
+  hasHourMeter Boolean           @default(false)
+  purchaseDate DateTime?
+  initialKm    Int               @default(0)
+  initialHours Float?
+  readings     OdometerReading[]
+  services     Service[]
+  accesses     WorkshopAccess[]
+  exports      PdfExport[]
+  createdAt    DateTime          @default(now())
+
+  @@index([ownerId])
+}
+
+model OdometerReading {
+  id           String     @id @default(uuid())
+  motorcycleId String
+  motorcycle   Motorcycle @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
+  date         DateTime
+  km           Int?
+  engineHours  Float?
+
+  @@index([motorcycleId, date])
+}
+
+model Service {
+  id           String        @id @default(uuid())
+  motorcycleId String
+  motorcycle   Motorcycle    @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
+  date         DateTime
+  km           Int?
+  engineHours  Float?
+  note         String?
+  addedById    String
+  addedBy      User          @relation("AddedBy", fields: [addedById], references: [id])
+  items        ServiceItem[]
+  attachments  Attachment[]
+  createdAt    DateTime      @default(now())
+
+  @@index([motorcycleId, date])
+  @@index([addedById])
+}
+
+model ServiceItem {
+  id            String      @id @default(uuid())
+  serviceId     String
+  service       Service     @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  serviceTypeId String
+  serviceType   ServiceType @relation(fields: [serviceTypeId], references: [id])
+  parts         String?
+  price         Decimal?    @db.Decimal(10, 2)
+
+  @@index([serviceId])
+  @@index([serviceTypeId])
+}
+
+model ServiceType {
+  id             String        @id // npr. "oil-change"
+  name           String // npr. "Menjava olja in filtra"
+  category       String // Motor, Pogon, Zavore ...
+  intervalKm     Int?
+  intervalHours  Float?
+  intervalMonths Int?
+  items          ServiceItem[]
+}
+
+model WorkshopAccess {
+  id           String       @id @default(uuid())
+  motorcycleId String
+  motorcycle   Motorcycle   @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
+  workshopId   String
+  workshop     User         @relation("Workshop", fields: [workshopId], references: [id])
+  validUntil   DateTime
+  status       AccessStatus @default(ACTIVE)
+
+  @@index([motorcycleId])
+  @@index([workshopId])
+}
+
+model Attachment {
+  id        String  @id @default(uuid())
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  path      String
+  mimeType  String
+  sizeBytes Int
+
+  @@index([serviceId])
+}
+
+model PdfExport {
+  id           String     @id @default(uuid())
+  motorcycleId String
+  motorcycle   Motorcycle @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
+  code         String     @unique
+  sha256       String
+  createdAt    DateTime   @default(now())
+
+  @@index([motorcycleId])
+}
