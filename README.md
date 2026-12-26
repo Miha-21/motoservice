@@ -41,7 +41,20 @@ Potrebuješ [Node.js 24 LTS](https://nodejs.org/) in [Docker Desktop](https://ww
    ```
 
 API je na <http://localhost:3000/api/v1>, dokumentacija Swagger pa na <http://localhost:3000/api/docs>.
-Aplikaciji v `web/` in `android/` še nista postavljeni.
+
+### Spletni odjemalec
+
+```
+cd web
+cp .env.example .env.local
+npm ci
+npm run dev
+```
+
+Aplikacija je na <http://localhost:5173>. Drugih vrat zaledje ne dovoli (`CORS_ORIGIN`).
+Za delo brez lokalnega zaledja v `web/.env.local` nastavi `VITE_API_URL` na nameščeno zaledje (primer je v datoteki).
+
+Aplikacija v `android/` še ni postavljena.
 
 ### Testni računi
 
@@ -58,6 +71,18 @@ Seed ustvari tri račune z geslom `motoservice123` (samo za lokalni razvoj):
 | `npm run test:cov` | enotski in e2e testi s skupno pokritostjo (vsaj 70 %) |
 | `npm run typecheck` | preveri tipe, tudi v testih |
 | `npm run db:migrate -- --name <ime>` | ustvari novo migracijo po spremembi sheme |
+
+### Ukazi v `web/`
+
+| Ukaz | Kaj naredi |
+|---|---|
+| `npm run dev` | razvojni strežnik |
+| `npm run lint` | preveri slog kode (oblikovanje popravi `npm run format`) |
+| `npm run typecheck` | preveri tipe |
+| `npm test` | testi |
+| `npm run build` | produkcijska različica v `web/dist/` |
+
+Klici zaledja so v `web/src/api/client.ts`. Nove klice dodaj tja prek `request()`, ki sam doda in osveži žeton.
 
 ### Baza
 
