@@ -3,9 +3,10 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../auth/auth-user';
 import { CurrentUser, Roles } from '../auth/decorators';
 import { Role } from '../generated/prisma/client';
+import { NextDueDto } from '../schedule/dto/next-due.dto';
 import { CreateMotorcycleDto } from './dto/create-motorcycle.dto';
 import { CreateReadingDto } from './dto/create-reading.dto';
-import { MotorcycleDto } from './dto/motorcycle.dto';
+import { MotorcycleDto, MotorcycleListItemDto } from './dto/motorcycle.dto';
 import { ReadingDto } from './dto/reading.dto';
 import { UpdateMotorcycleDto } from './dto/update-motorcycle.dto';
 import { MotorcyclesService } from './motorcycles.service';
@@ -22,8 +23,8 @@ export class MotorcyclesController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Motocikli prijavljenega lastnika' })
-  findAll(@CurrentUser() user: AuthUser): Promise<MotorcycleDto[]> {
+  @ApiOperation({ summary: 'Lastnikovi motocikli z najnujnejšim posegom' })
+  findAll(@CurrentUser() user: AuthUser): Promise<MotorcycleListItemDto[]> {
     return this.motorcycles.findAll(user);
   }
 
@@ -44,6 +45,16 @@ export class MotorcyclesController {
     @Param('id') id: string,
   ): Promise<MotorcycleDto> {
     return this.motorcycles.findOne(user, id);
+  }
+
+  @Get(':id/schedule')
+  @Roles(Role.OWNER, Role.WORKSHOP)
+  @ApiOperation({ summary: 'Naslednji posegi s stanjem, najnujnejši prvi' })
+  schedule(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+  ): Promise<NextDueDto[]> {
+    return this.motorcycles.getSchedule(user, id);
   }
 
   @Patch(':id')

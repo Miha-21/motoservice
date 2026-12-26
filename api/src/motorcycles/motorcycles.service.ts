@@ -2,8 +2,10 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth-user';
 import type { Motorcycle } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { NextDueDto } from '../schedule/dto/next-due.dto';
+import { ScheduleService } from '../schedule/schedule.service';
 import { CreateMotorcycleDto } from './dto/create-motorcycle.dto';
-import { MotorcycleDto } from './dto/motorcycle.dto';
+import { MotorcycleDto, MotorcycleListItemDto } from './dto/motorcycle.dto';
 import { UpdateMotorcycleDto } from './dto/update-motorcycle.dto';
 import { MotorcycleAccessService } from './motorcycle-access.service';
 
@@ -12,14 +14,28 @@ export class MotorcyclesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: MotorcycleAccessService,
+    private readonly schedule: ScheduleService,
   ) {}
 
-  async findAll(user: AuthUser): Promise<MotorcycleDto[]> {
+  async findAll(user: AuthUser): Promise<MotorcycleListItemDto[]> {
     const motorcycles = await this.prisma.motorcycle.findMany({
       where: { ownerId: user.id },
       orderBy: { createdAt: 'asc' },
     });
-    return this.withCurrentState(motorcycles);
+    const [items, schedules] = await Promise.all([
+      this.withCurrentState(motorcycles),
+      this.schedule.compute(motorcycles),
+    ]);
+    return items.map((item) => ({
+      ...item,
+      nextDue: schedules.get(item.id)?.[0] ?? null,
+    }));
+  }
+
+  /** Naslednji posegi, najnujnejši prvi. */
+  async getSchedule(user: AuthUser, id: string): Promise<NextDueDto[]> {
+    const motorcycle = await this.access.assertCanRead(user, id);
+    return (await this.schedule.compute([motorcycle])).get(id) ?? [];
   }
 
   async findOne(user: AuthUser, id: string): Promise<MotorcycleDto> {

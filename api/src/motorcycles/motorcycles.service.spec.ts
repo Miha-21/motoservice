@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth-user';
 import { type Motorcycle, Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { ScheduleService } from '../schedule/schedule.service';
 import { MotorcycleAccessService } from './motorcycle-access.service';
 import { MotorcyclesService } from './motorcycles.service';
 
@@ -13,9 +14,11 @@ describe('MotorcyclesService', () => {
   };
   const groupBy = jest.fn();
   const assertOwner = jest.fn();
+  const compute = jest.fn();
   const service = new MotorcyclesService(
     { motorcycle, odometerReading: { groupBy } } as unknown as PrismaService,
     { assertOwner } as unknown as MotorcycleAccessService,
+    { compute } as unknown as ScheduleService,
   );
   const user: AuthUser = { id: 'u1', role: Role.OWNER };
   const bike = (data: Partial<Motorcycle>) =>
@@ -44,6 +47,9 @@ describe('MotorcyclesService', () => {
       { motorcycleId: 'ure', _max: { km: null, engineHours: 112 } },
     ]);
 
+    const [first, second] = [{ worst: 0.1 }, { worst: 0.5 }];
+    compute.mockResolvedValueOnce(new Map([['vpisi', [first, second]]]));
+
     const result = await service.findAll(user);
 
     expect(
@@ -57,6 +63,7 @@ describe('MotorcyclesService', () => {
       ['brez-vpisov', 500, null],
       ['ure', 0, 112],
     ]);
+    expect(result.map(({ nextDue }) => nextDue)).toEqual([first, null, null]);
     expect(result[0]).not.toHaveProperty('ownerId');
   });
 

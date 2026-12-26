@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { NextDueDto } from '../../schedule/dto/next-due.dto';
 
 export class MotorcycleDto {
   @ApiProperty()
@@ -43,4 +44,13 @@ export class MotorcycleDto {
     description: 'Najvišje vpisano stanje ur, `null` brez števca ur.',
   })
   currentHours: number | null;
+}
+
+export class MotorcycleListItemDto extends MotorcycleDto {
+  @ApiProperty({
+    type: NextDueDto,
+    nullable: true,
+    description: 'Najnujnejši naslednji poseg.',
+  })
+  nextDue: NextDueDto | null;
 }

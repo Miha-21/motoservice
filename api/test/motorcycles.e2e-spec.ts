@@ -74,7 +74,9 @@ describe('Motocikli in šifrant (e2e)', () => {
     });
 
     const list = await owner.get('/motorcycles').expect(200);
-    expect(list.body).toContainEqual(detail.body);
+    expect(list.body).toContainEqual(
+      expect.objectContaining(detail.body as object),
+    );
     await stranger.get('/motorcycles').expect(200).expect([]);
   });
 
