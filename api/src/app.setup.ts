@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { validationException } from './common/validation-errors';
 
 /** Skupna nastavitev aplikacije, ki jo uporabljajo strežnik in testi e2e. */
 export function setupApp(app: INestApplication): void {
@@ -9,6 +10,7 @@ export function setupApp(app: INestApplication): void {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      exceptionFactory: validationException,
     }),
   );
   app.enableShutdownHooks();

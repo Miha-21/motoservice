@@ -5,6 +5,7 @@ import { CatalogModule } from './catalog/catalog.module';
 import { HealthModule } from './health/health.module';
 import { MotorcyclesModule } from './motorcycles/motorcycles.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ServicesModule } from './services/services.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -15,6 +16,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     CatalogModule,
     MotorcyclesModule,
+    ServicesModule,
     HealthModule,
   ],
 })
