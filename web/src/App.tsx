@@ -1,0 +1,42 @@
+import {
+  QueryClient,
+  QueryClientProvider,
+  type QueryClientConfig,
+} from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router';
+import { ApiError } from './api/client';
+import { subscribeToSession } from './api/session';
+import { RequireAuth } from './auth/RequireAuth';
+import { LoginPage } from './pages/LoginPage';
+import { MotorcyclesPage } from './pages/MotorcyclesPage';
+
+const queryConfig: QueryClientConfig = {
+  defaultOptions: {
+    queries: {
+      // Ponovi samo ob izpadu omrežja ali strežnika, ne ob 4xx.
+      retry: (failures, error) =>
+        failures < 2 &&
+        error instanceof ApiError &&
+        (error.status === 0 || error.status >= 500),
+    },
+  },
+};
+
+export function App() {
+  const [queryClient] = useState(() => new QueryClient(queryConfig));
+  // Podatki enega uporabnika ne smejo ostati vidni drugemu.
+  useEffect(() => subscribeToSession(() => queryClient.clear()), [queryClient]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Routes>
+        <Route path="/prijava" element={<LoginPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/" element={<MotorcyclesPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </QueryClientProvider>
+  );
+}

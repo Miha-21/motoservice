@@ -1,0 +1,128 @@
+import {
+  endSession,
+  getAccessToken,
+  getRefreshToken,
+  setAccessToken,
+  startSession,
+} from './session';
+import type { MotorcycleListItem, Tokens, UserProfile } from './types';
+
+const BASE_URL = (
+  import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1'
+).replace(/\/$/, '');
+
+/** `status` je 0, kadar strežnik ni dosegljiv. `messages` so za uporabnika. */
+export class ApiError extends Error {
+  readonly status: number;
+  readonly messages: string[];
+
+  constructor(status: number, messages: string[]) {
+    super(messages.join(' '));
+    this.name = 'ApiError';
+    this.status = status;
+    this.messages = messages;
+  }
+}
+
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  body?: unknown;
+}
+
+async function send<T>(
+  path: string,
+  { method = 'GET', body }: RequestOptions,
+  token?: string,
+): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let response: Response;
+  try {
+    response = await fetch(BASE_URL + path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, ['Strežnik ni dosegljiv. Poskusi znova.']);
+  }
+
+  // Posrednik pred zaledjem lahko ob napaki vrne HTML namesto JSON.
+  const data: unknown = await response.json().catch(() => undefined);
+  if (!response.ok) throw new ApiError(response.status, messagesFrom(data));
+  return data as T;
+}
+
+function messagesFrom(data: unknown): string[] {
+  const message = (data as { message?: string | string[] } | undefined)
+    ?.message;
+  if (!message?.length) return ['Prišlo je do napake. Poskusi znova.'];
+  return typeof message === 'string' ? [message] : message;
+}
+
+let refreshing: Promise<string> | null = null;
+
+/** Sočasni klici si delijo eno osvežitev. */
+function refreshAccessToken(): Promise<string> {
+  refreshing ??= doRefresh().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+async function doRefresh(): Promise<string> {
+  const refreshToken = getRefreshToken();
+  const expired = new ApiError(401, ['Seja je potekla. Prijavi se znova.']);
+  if (!refreshToken) throw expired;
+
+  // Med čakanjem se lahko uporabnik odjavi ali prijavi z drugim računom.
+  const isCurrent = () => getRefreshToken() === refreshToken;
+  try {
+    const { accessToken } = await send<Pick<Tokens, 'accessToken'>>(
+      '/auth/refresh',
+      { method: 'POST', body: { refreshToken } },
+    );
+    if (!isCurrent()) throw expired;
+    setAccessToken(accessToken);
+    return accessToken;
+  } catch (error) {
+    // Ob izpadu omrežja ali strežnika uporabnik ostane prijavljen.
+    if (error instanceof ApiError && error.status === 401 && isCurrent()) {
+      endSession();
+    }
+    throw error;
+  }
+}
+
+/** Klic s prijavo. Potekel žeton za dostop osveži in klic enkrat ponovi. */
+export async function request<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const token = getAccessToken() ?? (await refreshAccessToken());
+  try {
+    return await send<T>(path, options, token);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    // Žeton je medtem morda že osvežil drug klic.
+    const current = getAccessToken();
+    const fresh =
+      current && current !== token ? current : await refreshAccessToken();
+    return send<T>(path, options, fresh);
+  }
+}
+
+export async function login(email: string, password: string): Promise<void> {
+  const tokens = await send<Tokens>('/auth/login', {
+    method: 'POST',
+    body: { email, password },
+  });
+  startSession(tokens);
+}
+
+export const getProfile = () => request<UserProfile>('/users/me');
+
+export const getMotorcycles = () =>
+  request<MotorcycleListItem[]>('/motorcycles');
