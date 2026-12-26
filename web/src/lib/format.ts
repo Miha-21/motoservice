@@ -71,3 +71,7 @@ export function formatDueAt(due: NextDue): string {
     .filter(Boolean)
     .join(' ali ');
 }
+
+/** Današnji datum (LLLL-MM-DD) v istem časovnem pasu, kot ga uporablja zaledje. */
+export const todayIso = () =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Ljubljana' }).format();

@@ -11,6 +11,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { LoginPage } from './pages/LoginPage';
 import { MotorcycleDetailPage } from './pages/MotorcycleDetailPage';
 import { MotorcyclesPage } from './pages/MotorcyclesPage';
+import { NewServicePage } from './pages/NewServicePage';
 
 const queryConfig: QueryClientConfig = {
   defaultOptions: {
@@ -36,6 +37,10 @@ export function App() {
         <Route element={<RequireAuth />}>
           <Route path="/" element={<MotorcyclesPage />} />
           <Route path="/motocikli/:id" element={<MotorcycleDetailPage />} />
+          <Route
+            path="/motocikli/:id/nov-servis"
+            element={<NewServicePage />}
+          />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
