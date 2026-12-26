@@ -12,7 +12,7 @@ import {
 } from 'class-validator';
 import { Role } from '../../generated/prisma/enums';
 import { NormalizeEmail } from './normalize-email';
-import { Trim } from './trim';
+import { Trim } from '../../common/trim';
 
 /** Skrbniškega računa z registracijo ni mogoče ustvariti. */
 export const REGISTRABLE_ROLES = [Role.OWNER, Role.WORKSHOP] as const;
