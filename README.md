@@ -91,19 +91,27 @@ Ustaviš jo z `docker compose down`. Z `docker compose down -v` izbrišeš tudi 
 
 ## Namestitev (Render)
 
-Nastavitve so v [render.yaml](render.yaml): zaledje in baza PostgreSQL 16 v Frankfurtu.
+| Del | Naslov |
+|---|---|
+| spletni odjemalec | <https://motoservice-web.onrender.com> |
+| zaledje | <https://motoservice-api.onrender.com/api/docs> |
+
+Nastavitve so v [render.yaml](render.yaml): zaledje in baza PostgreSQL 16 v Frankfurtu ter spletni odjemalec kot statična stran.
 
 1. V [Render](https://dashboard.render.com/) izberi **New → Blueprint** in poveži ta repozitorij (veja `main`).
 2. Vpiši `DEMO_PASSWORD`, geslo za demo račune (vsaj 8 znakov, ne `motoservice123`).
    Če ga pustiš praznega, se demo računi ne ustvarijo.
 3. Potrdi. Ključa za JWT in povezavo z bazo nastavi Render sam.
-4. Preveri `https://<naslov storitve>/api/v1/health` in `/api/docs`.
+4. Preveri, da delujeta oba naslova zgoraj in prijava.
 
-Vsaka sprememba zaledja na `main` se namesti sama, ko CI uspe. Migracije in šifrant se posodobijo ob zagonu.
+Če Render kateri od storitev dodeli drugačen naslov, v `render.yaml` popravi `CORS_ORIGIN` (naslov odjemalca)
+oziroma `VITE_API_URL` (naslov zaledja).
+
+Vsaka sprememba na `main` se namesti sama, ko CI uspe. Migracije in šifrant se posodobijo ob zagonu.
 
 Omejitve brezplačnega paketa:
 
-- Storitev po 15 minutah mirovanja zaspi, prvi naslednji klic zato traja približno minuto.
+- Zaledje po 15 minutah mirovanja zaspi, prvi naslednji klic zato traja približno minuto.
 - **Baza poteče 30 dni po nastanku.** Brez nadgradnje se 14 dni pozneje izbriše z vsemi podatki. Varnostnih kopij ni.
 
 ## Delo z Gitom
