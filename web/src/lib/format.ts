@@ -1,10 +1,39 @@
-import type { NextDue } from '../api/types';
+import type { Motorcycle, NextDue } from '../api/types';
 
-const numbers = new Intl.NumberFormat('sl-SI', { maximumFractionDigits: 1 });
+const numbers = new Intl.NumberFormat('sl-SI', {
+  maximumFractionDigits: 1,
+  useGrouping: 'always',
+});
+const prices = new Intl.NumberFormat('sl-SI', {
+  style: 'currency',
+  currency: 'EUR',
+});
+// Zaledje vrača datume kot polnoč po UTC, zato jih tako tudi izpišemo.
+const dates = new Intl.DateTimeFormat('sl-SI', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+});
 const plurals = new Intl.PluralRules('sl-SI');
 
 export const formatKm = (km: number) => `${numbers.format(km)} km`;
 export const formatHours = (hours: number) => `${numbers.format(hours)} h`;
+
+export const formatPrice = (price: number) => prices.format(price);
+export const formatDate = (date: string) => dates.format(new Date(date));
+
+/** Npr. »23.480 km · 112 h«, neznane vrednosti izpusti. */
+export function formatState(km: number | null, hours: number | null): string {
+  return [km !== null && formatKm(km), hours !== null && formatHours(hours)]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** Terenski motocikel pogosto beleži samo ure, takrat 0 km izpusti. */
+export function formatMeters(motorcycle: Motorcycle): string {
+  const { currentKm, currentHours } = motorcycle;
+  const onlyHours = currentHours !== null && currentKm === 0;
+  return formatState(onlyHours ? null : currentKm, currentHours);
+}
 
 export function formatDays(days: number): string {
   const form = plurals.select(days);
@@ -30,4 +59,15 @@ export function formatRemaining(due: NextDue): string {
   }
   if (known.some(({ value }) => value === 0)) return 'rok je dosežen';
   return `čez ${known.map(({ value, format }) => format(value)).join(' ali ')}`;
+}
+
+/** Npr. »23.660 km ali 12. 9. 2027«. */
+export function formatDueAt(due: NextDue): string {
+  return [
+    due.dueKm !== undefined && formatKm(due.dueKm),
+    due.dueHours !== undefined && formatHours(due.dueHours),
+    due.dueDate !== undefined && formatDate(due.dueDate),
+  ]
+    .filter(Boolean)
+    .join(' ali ');
 }

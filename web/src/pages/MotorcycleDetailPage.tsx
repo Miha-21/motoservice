@@ -1,0 +1,121 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link, useParams } from 'react-router';
+import { getMotorcycle, getSchedule, getServices } from '../api/client';
+import type { Service } from '../api/types';
+import { DueSummary } from '../components/DueSummary';
+import { QueryResult } from '../components/QueryResult';
+import {
+  formatDate,
+  formatMeters,
+  formatPrice,
+  formatState,
+} from '../lib/format';
+
+export function MotorcycleDetailPage() {
+  const { id = '' } = useParams();
+  // Ključi se začnejo z ['motorcycles'], da jih vnos osveži skupaj s seznamom.
+  const motorcycle = useQuery({
+    queryKey: ['motorcycles', id],
+    queryFn: () => getMotorcycle(id),
+  });
+  const schedule = useQuery({
+    queryKey: ['motorcycles', id, 'schedule'],
+    queryFn: () => getSchedule(id),
+  });
+  const services = useQuery({
+    queryKey: ['motorcycles', id, 'services'],
+    queryFn: () => getServices(id),
+  });
+
+  return (
+    <>
+      <p className="back">
+        <Link to="/">← Moji motocikli</Link>
+      </p>
+      <QueryResult query={motorcycle}>
+        {(data) => (
+          <>
+            <h1>
+              {data.make} {data.model}
+            </h1>
+            <p className="muted">
+              {[data.year, data.plate, data.vin && `VIN ${data.vin}`]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+            <p className="meters">{formatMeters(data)}</p>
+
+            <section aria-labelledby="schedule">
+              <h2 id="schedule">Naslednji posegi</h2>
+              <QueryResult query={schedule}>
+                {(items) =>
+                  items.length === 0 ? (
+                    <p>Ni načrtovanih posegov.</p>
+                  ) : (
+                    <ul className="rows">
+                      {items.map((due) => (
+                        <li key={due.serviceTypeId}>
+                          <DueSummary due={due} showDueAt />
+                        </li>
+                      ))}
+                    </ul>
+                  )
+                }
+              </QueryResult>
+            </section>
+
+            <section aria-labelledby="history">
+              <h2 id="history">Zgodovina servisov</h2>
+              <QueryResult query={services}>
+                {(items) =>
+                  items.length === 0 ? (
+                    <p>Vpisanega še ni nobenega servisa.</p>
+                  ) : (
+                    <ul className="rows">
+                      {items.map((service) => (
+                        <ServiceEntry key={service.id} service={service} />
+                      ))}
+                    </ul>
+                  )
+                }
+              </QueryResult>
+            </section>
+          </>
+        )}
+      </QueryResult>
+    </>
+  );
+}
+
+function ServiceEntry({ service }: { service: Service }) {
+  const { addedBy, items, totalPrice } = service;
+  const author =
+    addedBy.workshopName ?? `${addedBy.firstName} ${addedBy.lastName}`;
+
+  return (
+    <li>
+      <div className="entry-head">
+        <h3>{formatDate(service.date)}</h3>
+        {totalPrice !== null && <strong>{formatPrice(totalPrice)}</strong>}
+      </div>
+      <p className="muted">
+        {[formatState(service.km, service.engineHours), `vpis: ${author}`]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
+      <ul className="items">
+        {items.map((item) => (
+          <li key={item.id}>
+            {item.serviceType.name}
+            {item.parts && <span className="muted"> – {item.parts}</span>}
+            {/* Pri eni postavki je cena enaka skupni. */}
+            {items.length > 1 && item.price !== null && (
+              <span> ({formatPrice(item.price)})</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {service.note && <p className="note">{service.note}</p>}
+    </li>
+  );
+}

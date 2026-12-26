@@ -19,6 +19,7 @@
 body,
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -122,6 +123,25 @@ button:disabled {
   background: var(--surface);
 }
 
+.card {
+  position: relative;
+}
+
+/* Klik kjerkoli na kartici odpre podrobnosti. */
+.card h2 a {
+  color: inherit;
+}
+
+.card h2 a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
 .meters {
   font-size: 1.25rem;
 }
@@ -164,4 +184,64 @@ button:disabled {
   justify-items: start;
   gap: 0.5rem;
   color: #8c1d18;
+}
+
+a {
+  color: var(--accent);
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+section {
+  margin-top: 2rem;
+}
+
+.back {
+  margin-bottom: 1rem;
+}
+
+.rows {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  list-style: none;
+}
+
+.rows > li {
+  padding: 0.875rem 1rem;
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* Enako široke oznake poravnajo nazive posegov. */
+.rows .badge {
+  width: 4.5rem;
+  text-align: center;
+}
+
+.entry-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.items {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.note {
+  margin-top: 0.25rem;
+  white-space: pre-line;
+}
+
+.items,
+.note {
+  overflow-wrap: anywhere;
 }

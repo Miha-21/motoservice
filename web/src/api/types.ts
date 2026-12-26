@@ -51,3 +51,26 @@ export interface Motorcycle {
 export interface MotorcycleListItem extends Motorcycle {
   nextDue: NextDue | null;
 }
+
+export interface ServiceItem {
+  id: string;
+  serviceType: { id: string; name: string; category: string };
+  parts: string | null;
+  price: number | null;
+}
+
+export interface Service {
+  id: string;
+  motorcycleId: string;
+  date: string;
+  km: number | null;
+  engineHours: number | null;
+  note: string | null;
+  createdAt: string;
+  addedBy: Pick<
+    UserProfile,
+    'id' | 'firstName' | 'lastName' | 'role' | 'workshopName'
+  >;
+  items: ServiceItem[];
+  totalPrice: number | null;
+}
