@@ -357,7 +357,8 @@ Testi naj uporabljajo fiksen »danes« (podaj ga kot argument), ne `new Date()` 
 ## 12. CI (GitHub Actions)
 
 `.github/workflows/ci.yml` naj ob vsakem PR in pushu na `main` za `api/` naredi:
-`npm ci` → `npx prisma generate` → `npm run lint` → `npm test -- --coverage` (+ e2e s PostgreSQL service containerjem).
+`npm ci` → `npx prisma generate` → `npm run lint` → `npm run typecheck` → `npm run build` → `npm run test:cov`
+(enotski in e2e testi s PostgreSQL service containerjem, skupna pokritost ≥ 70 %).
 
 ## 13. Prvi koraki zate (Claude Code), po vrsti
 

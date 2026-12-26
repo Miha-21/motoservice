@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "displayName": "unit",
+      "rootDir": "<rootDir>",
+      "moduleFileExtensions": ["js", "json", "ts"],
+      "testRegex": "src/.*\\.spec\\.ts$",
+      "transform": { "^.+\\.(t|j)s$": "ts-jest" },
+      "testEnvironment": "node"
+    },
+    {
+      "displayName": "e2e",
+      "rootDir": "<rootDir>",
+      "moduleFileExtensions": ["js", "json", "ts"],
+      "testRegex": "test/.*\\.e2e-spec\\.ts$",
+      "transform": { "^.+\\.(t|j)s$": "ts-jest" },
+      "testEnvironment": "node",
+      "globalSetup": "<rootDir>/test/global-setup.ts"
+    }
+  ],
+  "collectCoverageFrom": [
+    "src/**/*.ts",
+    "!src/**/*.spec.ts",
+    "!src/generated/**",
+    "!src/main.ts",
+    "!src/**/*.module.ts"
+  ],
+  "coverageDirectory": "coverage",
+  "coverageThreshold": {
+    "global": { "statements": 70, "branches": 70, "functions": 70, "lines": 70 }
+  }
+}
