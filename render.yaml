@@ -35,9 +35,29 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
-      # Več izvorov loči z vejico. Dodaj naslov spletnega odjemalca, ko bo nameščen.
+      # Lokalni razvoj in nameščen odjemalec (motoservice-web), ločena z vejico.
       - key: CORS_ORIGIN
-        value: http://localhost:5173
+        value: http://localhost:5173,https://motoservice-web.onrender.com
       # Geslo demo računov, vpišeš ga v Render. Če je prazno, se ne ustvarijo.
       - key: DEMO_PASSWORD
         sync: false
+
+  - type: web
+    name: motoservice-web
+    runtime: static
+    branch: main
+    rootDir: web
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    # Poti ureja odjemalec, zato vse neobstoječe datoteke vrnejo index.html.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Vgradi se ob buildu, zato sprememba potrebuje novo namestitev.
+      - key: VITE_API_URL
+        value: https://motoservice-api.onrender.com/api/v1
