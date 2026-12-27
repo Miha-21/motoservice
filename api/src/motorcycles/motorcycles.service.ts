@@ -8,6 +8,7 @@ import { CreateMotorcycleDto } from './dto/create-motorcycle.dto';
 import { MotorcycleDto, MotorcycleListItemDto } from './dto/motorcycle.dto';
 import { UpdateMotorcycleDto } from './dto/update-motorcycle.dto';
 import { MotorcycleAccessService } from './motorcycle-access.service';
+import { ReadingsService } from './readings.service';
 
 @Injectable()
 export class MotorcyclesService {
@@ -15,6 +16,7 @@ export class MotorcyclesService {
     private readonly prisma: PrismaService,
     private readonly access: MotorcycleAccessService,
     private readonly schedule: ScheduleService,
+    private readonly readings: ReadingsService,
   ) {}
 
   async findAll(user: AuthUser): Promise<MotorcycleListItemDto[]> {
@@ -68,9 +70,14 @@ export class MotorcyclesService {
   ): Promise<MotorcycleDto> {
     const current = await this.access.assertOwner(user, id);
     assertHoursAllowed(dto, dto.hasHourMeter ?? current.hasHourMeter);
+    const data = toData(dto);
+    const changes = Object.fromEntries(
+      Object.entries(data).filter(([, value]) => value !== undefined),
+    );
+    await this.readings.assertInitialValid(current, { ...current, ...changes });
     const motorcycle = await this.prisma.motorcycle.update({
       where: { id },
-      data: toData(dto),
+      data,
     });
     return (await this.withCurrentState([motorcycle]))[0];
   }

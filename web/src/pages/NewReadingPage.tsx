@@ -4,6 +4,8 @@ import { createReading, getMotorcycle } from '../api/client';
 import type { Motorcycle, NewReading } from '../api/types';
 import { MeterFields } from '../components/MeterFields';
 import { QueryResult } from '../components/QueryResult';
+import { ReadingList } from '../components/ReadingList';
+//X from '../components/QueryResult';
 import { SubmitButton } from '../components/SubmitButton';
 import { createFormReader } from '../lib/read-form';
 import { useSaveForm } from '../lib/useSaveForm';
@@ -22,7 +24,12 @@ export function NewReadingPage() {
       </p>
       <h1>Vpis stanja števca</h1>
       <QueryResult query={motorcycle}>
-        {(data) => <ReadingForm motorcycle={data} />}
+        {(data) => (
+          <>
+            <ReadingForm motorcycle={data} />
+            <ReadingList motorcycleId={id} />
+          </>
+        )}
       </QueryResult>
     </>
   );

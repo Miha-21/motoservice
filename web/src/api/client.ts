@@ -14,6 +14,7 @@ import type {
   NewUser,
   NewWorkshopAccess,
   NextDue,
+  Reading,
   Service,
   ServiceType,
   Tokens,
@@ -227,3 +228,12 @@ export const getWorkshopMotorcycles = () =>
 /** Zgodovina servisov v datoteki PDF. */
 export const getHistoryPdf = (id: string) =>
   request<Blob>(`${motorcyclePath(id)}/export.pdf`, { responseType: 'blob' });
+
+/** Najnovejši vpis je prvi. */
+export const getReadings = (id: string) =>
+  request<Reading[]>(`${motorcyclePath(id)}/readings`);
+
+export const deleteReading = (id: string, readingId: string) =>
+  request<void>(`${motorcyclePath(id)}/readings/${readingId}`, {
+    method: 'DELETE',
+  });

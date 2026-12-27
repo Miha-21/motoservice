@@ -4,6 +4,7 @@ import { type Motorcycle, Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ScheduleService } from '../schedule/schedule.service';
 import { MotorcycleAccessService } from './motorcycle-access.service';
+import { ReadingsService } from './readings.service';
 import { MotorcyclesService } from './motorcycles.service';
 
 describe('MotorcyclesService', () => {
@@ -19,6 +20,7 @@ describe('MotorcyclesService', () => {
     { motorcycle, odometerReading: { groupBy } } as unknown as PrismaService,
     { assertOwner } as unknown as MotorcycleAccessService,
     { compute } as unknown as ScheduleService,
+    { assertInitialValid: jest.fn() } as unknown as ReadingsService,
   );
   const user: AuthUser = { id: 'u1', role: Role.OWNER };
   const bike = (data: Partial<Motorcycle>) =>
