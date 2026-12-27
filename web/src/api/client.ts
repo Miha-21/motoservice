@@ -8,7 +8,10 @@ import {
 import type {
   Motorcycle,
   MotorcycleListItem,
+  NewMotorcycle,
+  NewReading,
   NewService,
+  NewUser,
   NextDue,
   Service,
   ServiceType,
@@ -131,6 +134,10 @@ export async function login(email: string, password: string): Promise<void> {
   startSession(tokens);
 }
 
+/** Ustvari račun, uporabnika pa ne prijavi. */
+export const register = (user: NewUser) =>
+  send<UserProfile>('/auth/register', { method: 'POST', body: user });
+
 export const getProfile = () => request<UserProfile>('/users/me');
 
 export const getMotorcycles = () =>
@@ -157,3 +164,12 @@ export const createService = (id: string, service: NewService) =>
 
 export const getServiceTypes = () =>
   request<ServiceType[]>('/catalog/service-types');
+
+export const createMotorcycle = (motorcycle: NewMotorcycle) =>
+  request<Motorcycle>('/motorcycles', { method: 'POST', body: motorcycle });
+
+export const createReading = (id: string, reading: NewReading) =>
+  request<unknown>(`${motorcyclePath(id)}/readings`, {
+    method: 'POST',
+    body: reading,
+  });

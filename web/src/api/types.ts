@@ -96,3 +96,31 @@ export interface NewService {
   }[];
   note: string | null;
 }
+
+export interface NewReading {
+  /** LLLL-MM-DD */
+  date: string;
+  km: number | null;
+  engineHours: number | null;
+}
+
+export interface NewMotorcycle {
+  make: string;
+  model: string;
+  year: number | null;
+  plate: string | null;
+  vin: string | null;
+  hasHourMeter: boolean;
+  /** LLLL-MM-DD */
+  purchaseDate: string | null;
+  initialKm: number;
+  initialHours: number | null;
+}
+
+/** Vloga je privzeto lastnik. */
+export interface NewUser {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+}
