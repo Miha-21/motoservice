@@ -44,9 +44,14 @@ export function MotorcycleDetailPage() {
                 .join(' · ')}
             </p>
             <p className="meters">{formatMeters(data)}</p>
-            <Link to="nov-servis" className="button primary">
-              Vnesi servis
-            </Link>
+            <div className="actions">
+              <Link to="nov-servis" className="button primary">
+                Vnesi servis
+              </Link>
+              <Link to="stevec" className="button">
+                Vpiši stanje števca
+              </Link>
+            </div>
 
             <section aria-labelledby="schedule">
               <h2 id="schedule">Naslednji posegi</h2>

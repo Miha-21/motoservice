@@ -8,6 +8,8 @@ import {
 import type {
   Motorcycle,
   MotorcycleListItem,
+  NewMotorcycle,
+  NewReading,
   NewService,
   NextDue,
   Service,
@@ -157,3 +159,12 @@ export const createService = (id: string, service: NewService) =>
 
 export const getServiceTypes = () =>
   request<ServiceType[]>('/catalog/service-types');
+
+export const createMotorcycle = (motorcycle: NewMotorcycle) =>
+  request<Motorcycle>('/motorcycles', { method: 'POST', body: motorcycle });
+
+export const createReading = (id: string, reading: NewReading) =>
+  request<unknown>(`${motorcyclePath(id)}/readings`, {
+    method: 'POST',
+    body: reading,
+  });

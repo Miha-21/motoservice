@@ -18,7 +18,10 @@ export function MotorcyclesPage() {
       <QueryResult query={motorcycles}>
         {(items) =>
           items.length === 0 ? (
-            <p>Nimaš še nobenega motocikla.</p>
+            <p>
+              Nimaš še nobenega motocikla. Dodaj ga, da ti izračunamo roke za
+              servis.
+            </p>
           ) : (
             <ul className="motorcycles">
               {items.map((motorcycle) => (
@@ -28,6 +31,11 @@ export function MotorcyclesPage() {
           )
         }
       </QueryResult>
+      <div className="actions">
+        <Link to="/motocikli/nov" className="button primary">
+          Dodaj motocikel
+        </Link>
+      </div>
     </>
   );
 }
