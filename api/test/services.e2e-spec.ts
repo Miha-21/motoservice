@@ -138,4 +138,123 @@ describe('Servisi (e2e)', () => {
       .post(path, { ...oilChange, date: '2026-10-01', km: 22000 })
       .expect(400);
   });
+
+  describe('urejanje in brisanje', () => {
+    const add = async (user: TestUser, change: object = {}) => {
+      const res = await user.post(path, { ...oilChange, ...change });
+      expect(res.status).toBe(201);
+      return res.body as ServiceDto;
+    };
+    const allowWorkshop = () =>
+      app.get(PrismaService).workshopAccess.create({
+        data: {
+          motorcycleId: bikeId,
+          workshopId: workshop.id,
+          validUntil: new Date(Date.now() + 60_000),
+        },
+      });
+
+    it('zamenja podatke, postavke in stanje števca', async () => {
+      const { id, canEdit } = await add(owner);
+      expect(canEdit).toBe(true);
+
+      // Tipkarsko napako v števcu je mogoče popraviti tudi navzdol.
+      const change = {
+        date: '2026-09-13',
+        km: 22000,
+        items: [{ serviceTypeId: 'chain', price: 12.5 }],
+        note: 'Popravek',
+      };
+      const res = await owner.put(`${path}/${id}`, change).expect(200);
+      expect(res.body).toMatchObject({
+        id,
+        km: 22000,
+        note: 'Popravek',
+        totalPrice: 12.5,
+        items: [{ serviceType: { id: 'chain' } }],
+      });
+      expect(await currentKm()).toBe(22000);
+      const history = await owner.get(path).expect(200);
+      expect(history.body).toEqual([res.body]);
+
+      await owner.put(`${path}/${id}`, { ...change, km: null }).expect(200);
+      expect(await currentKm()).toBe(0);
+      await owner.put(`${path}/${id}`, change).expect(200);
+      expect(await currentKm()).toBe(22000);
+    });
+
+    it('pri urejanju upošteva druge vpise števca', async () => {
+      await owner
+        .post(`/motorcycles/${bikeId}/readings`, {
+          date: '2026-09-01',
+          km: 22500,
+        })
+        .expect(201);
+      const { id } = await add(owner);
+      await owner.put(`${path}/${id}`, { ...oilChange, km: 22400 }).expect(400);
+      await owner.put(`${path}/${id}`, { ...oilChange, items: [] }).expect(400);
+      expect(await currentKm()).toBe(22960);
+    });
+
+    it('izbriše servis in samo njegov vpis števca', async () => {
+      const reading = { date: '2026-09-01', km: 22500 };
+      await owner.post(`/motorcycles/${bikeId}/readings`, reading).expect(201);
+      const { id } = await add(owner);
+
+      await owner.delete(`${path}/${id}`).expect(204);
+      await owner.delete(`${path}/${id}`).expect(404);
+      await owner.get(path).expect(200).expect([]);
+      expect(await currentKm()).toBe(22500);
+    });
+
+    it('vsak spreminja samo svoje vnose, delavnica 24 ur', async () => {
+      const access = await allowWorkshop();
+      const own = await add(owner);
+      const theirs = await add(workshop, { date: '2026-09-20', km: 23000 });
+      const theirsPath = `${path}/${theirs.id}`;
+
+      const seenBy = async (user: TestUser) =>
+        Object.fromEntries(
+          ((await user.get(path).expect(200)).body as ServiceDto[]).map(
+            ({ id, canEdit }) => [id, canEdit],
+          ),
+        );
+      expect(await seenBy(owner)).toEqual({
+        [own.id]: true,
+        [theirs.id]: false,
+      });
+      expect(await seenBy(workshop)).toEqual({
+        [own.id]: false,
+        [theirs.id]: true,
+      });
+
+      await owner.put(theirsPath, oilChange).expect(403);
+      await owner.delete(theirsPath).expect(403);
+      await workshop.delete(`${path}/${own.id}`).expect(403);
+      await stranger.delete(theirsPath).expect(404);
+      const change = { ...oilChange, date: '2026-09-20', km: 23001 };
+      await workshop.put(theirsPath, change).expect(200);
+
+      const prisma = app.get(PrismaService);
+      await prisma.service.update({
+        where: { id: theirs.id },
+        data: { createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000 - 1000) },
+      });
+      await workshop.put(theirsPath, change).expect(403);
+      await workshop.delete(theirsPath).expect(403);
+      expect((await seenBy(workshop))[theirs.id]).toBe(false);
+
+      await prisma.workshopAccess.delete({ where: { id: access.id } });
+      await workshop.delete(theirsPath).expect(404);
+    });
+
+    it('servisa ni mogoče doseči prek drugega motocikla', async () => {
+      const { id } = await add(owner);
+      const other = await owner
+        .post('/motorcycles', { make: 'KTM', model: '350 EXC-F', year: 2021 })
+        .expect(201);
+      const otherId = (other.body as MotorcycleDto).id;
+      await owner.delete(`/motorcycles/${otherId}/services/${id}`).expect(404);
+    });
+  });
 });

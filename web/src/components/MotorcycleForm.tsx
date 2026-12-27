@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Motorcycle, NewMotorcycle } from '../api/types';
-import { todayIso } from '../lib/format';
+import { todayIso, toInput } from '../lib/format';
 import { createFormReader } from '../lib/read-form';
 import { useSaveForm } from '../lib/useSaveForm';
 import { SubmitButton } from './SubmitButton';
@@ -127,9 +127,6 @@ export function MotorcycleForm({ motorcycle, save, submitLabel }: Props) {
     </form>
   );
 }
-
-/** Decimalno število v slovenskem zapisu, kot ga vpiše uporabnik. */
-const toInput = (value?: number | null) => value?.toString().replace('.', ',');
 
 function readForm(form: FormData): NewMotorcycle {
   const reader = createFormReader();

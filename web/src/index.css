@@ -366,3 +366,15 @@ fieldset > .fields {
 .access-form {
   margin-top: 1rem;
 }
+
+.danger-zone {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+}
+
+.danger {
+  border-color: #8c1d18;
+  color: #8c1d18;
+}

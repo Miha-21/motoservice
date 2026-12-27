@@ -64,23 +64,27 @@ model OdometerReading {
   date         DateTime
   km           Int?
   engineHours  Float?
+  // Vpis, ki je nastal s servisom, se z njim tudi spremeni in izbriše.
+  serviceId    String?    @unique
+  service      Service?   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
 
   @@index([motorcycleId, date])
 }
 
 model Service {
-  id           String        @id @default(uuid())
+  id           String           @id @default(uuid())
   motorcycleId String
-  motorcycle   Motorcycle    @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
+  motorcycle   Motorcycle       @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
   date         DateTime
   km           Int?
   engineHours  Float?
   note         String?
   addedById    String
-  addedBy      User          @relation("AddedBy", fields: [addedById], references: [id])
+  addedBy      User             @relation("AddedBy", fields: [addedById], references: [id])
   items        ServiceItem[]
   attachments  Attachment[]
-  createdAt    DateTime      @default(now())
+  reading      OdometerReading?
+  createdAt    DateTime         @default(now())
 
   @@index([motorcycleId, date])
   @@index([addedById])

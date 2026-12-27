@@ -121,18 +121,19 @@ async function seedDemo(password: string) {
       model: 'MT-07',
       year: 2019,
       plate: 'LJ AB-123',
-      readings: {
-        create: [
-          { date: new Date('2026-09-12'), km: 22960 },
-          { date: new Date('2026-10-10'), km: 23060 },
-          { date: new Date('2026-12-26'), km: 23480 },
-        ],
-      },
+      readings: { create: { date: new Date('2026-12-26'), km: 23480 } },
       services: {
         create: [
           {
             date: new Date('2026-09-12'),
             km: 22960,
+            reading: {
+              create: {
+                motorcycleId: MT07_ID,
+                date: new Date('2026-09-12'),
+                km: 22960,
+              },
+            },
             addedById: workshop.id,
             items: {
               create: {
@@ -145,6 +146,13 @@ async function seedDemo(password: string) {
           {
             date: new Date('2026-10-10'),
             km: 23060,
+            reading: {
+              create: {
+                motorcycleId: MT07_ID,
+                date: new Date('2026-10-10'),
+                km: 23060,
+              },
+            },
             addedById: owner.id,
             items: { create: { serviceTypeId: 'chain' } },
           },
@@ -168,15 +176,19 @@ async function seedDemo(password: string) {
       hasHourMeter: true,
       initialHours: 0,
       readings: {
-        create: [
-          { date: new Date('2026-10-03'), engineHours: 95 },
-          { date: new Date('2026-12-26'), engineHours: 112 },
-        ],
+        create: { date: new Date('2026-12-26'), engineHours: 112 },
       },
       services: {
         create: {
           date: new Date('2026-10-03'),
           engineHours: 95,
+          reading: {
+            create: {
+              motorcycleId: KTM_ID,
+              date: new Date('2026-10-03'),
+              engineHours: 95,
+            },
+          },
           addedById: owner.id,
           items: { create: { serviceTypeId: 'oil-change' } },
         },
@@ -191,23 +203,17 @@ async function seedDemo(password: string) {
 async function seedHistory(authors: { owner: string; workshop: string }) {
   for (const { id, by, items, note, ...rest } of demoHistory) {
     const state = { id, ...rest, date: new Date(rest.date) };
-    await prisma.$transaction([
-      prisma.odometerReading.upsert({
-        where: { id },
-        create: state,
-        update: {},
-      }),
-      prisma.service.upsert({
-        where: { id },
-        create: {
-          ...state,
-          note,
-          addedById: authors[by],
-          items: { create: items },
-        },
-        update: {},
-      }),
-    ]);
+    await prisma.service.upsert({
+      where: { id },
+      create: {
+        ...state,
+        note,
+        addedById: authors[by],
+        items: { create: items },
+        reading: { create: state },
+      },
+      update: {},
+    });
   }
 }
 

@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../auth/auth-user';
 import { CurrentUser, Roles } from '../auth/decorators';
@@ -33,5 +43,27 @@ export class ServicesController {
     @Body() dto: CreateServiceDto,
   ): Promise<ServiceDto> {
     return this.services.create(user, id, dto);
+  }
+
+  @Put(':serviceId')
+  @ApiOperation({ summary: 'Zamenja podatke servisa (delavnica 24 ur)' })
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('serviceId') serviceId: string,
+    @Body() dto: CreateServiceDto,
+  ): Promise<ServiceDto> {
+    return this.services.update(user, id, serviceId, dto);
+  }
+
+  @Delete(':serviceId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Izbriše servis (delavnica 24 ur)' })
+  remove(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('serviceId') serviceId: string,
+  ): Promise<void> {
+    return this.services.remove(user, id, serviceId);
   }
 }

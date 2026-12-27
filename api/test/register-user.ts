@@ -32,7 +32,10 @@ export async function registerUser(
     .expect(200);
 
   const { accessToken } = login.body as TokensDto;
-  const send = (method: 'get' | 'post' | 'patch' | 'delete', path: string) =>
+  const send = (
+    method: 'get' | 'post' | 'put' | 'patch' | 'delete',
+    path: string,
+  ) =>
     request(server)
       [method](`/api/v1${path}`)
       .set('Authorization', `Bearer ${accessToken}`);
@@ -42,6 +45,7 @@ export async function registerUser(
     email,
     get: (path: string) => send('get', path),
     post: (path: string, body: object) => send('post', path).send(body),
+    put: (path: string, body: object) => send('put', path).send(body),
     patch: (path: string, body: object) => send('patch', path).send(body),
     delete: (path: string) => send('delete', path),
   };

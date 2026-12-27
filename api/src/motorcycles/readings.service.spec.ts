@@ -55,6 +55,7 @@ describe('ReadingsService', () => {
         km: 200,
         engineHours: 7.5,
       },
+      omit: { serviceId: true },
     });
   });
 

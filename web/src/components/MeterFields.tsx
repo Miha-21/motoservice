@@ -1,8 +1,14 @@
-import type { Motorcycle } from '../api/types';
-import { formatHours, formatKm, todayIso } from '../lib/format';
+import type { Motorcycle, Service } from '../api/types';
+import { formatHours, formatKm, todayIso, toInput } from '../lib/format';
+
+interface Props {
+  motorcycle: Motorcycle;
+  /** Pri urejanju začetne vrednosti polj. */
+  initial?: Pick<Service, 'date' | 'km' | 'engineHours'>;
+}
 
 /** Datum in stanje števca, skupna polja za servis in samostojen vpis. */
-export function MeterFields({ motorcycle }: { motorcycle: Motorcycle }) {
+export function MeterFields({ motorcycle, initial }: Props) {
   const { hasHourMeter, currentKm, currentHours } = motorcycle;
   return (
     <div className="fields">
@@ -11,7 +17,7 @@ export function MeterFields({ motorcycle }: { motorcycle: Motorcycle }) {
         <input
           name="date"
           type="date"
-          defaultValue={todayIso()}
+          defaultValue={initial?.date.slice(0, 10) ?? todayIso()}
           max={todayIso()}
           required
         />
@@ -20,13 +26,14 @@ export function MeterFields({ motorcycle }: { motorcycle: Motorcycle }) {
         Kilometri
         <input
           name="km"
+          defaultValue={toInput(initial?.km)}
           inputMode="numeric"
           autoComplete="off"
           aria-describedby={currentKm > 0 ? 'km-hint' : undefined}
         />
         {currentKm > 0 && (
           <small id="km-hint" className="muted">
-            Zadnji vpis: {formatKm(currentKm)}
+            Trenutno stanje: {formatKm(currentKm)}
           </small>
         )}
       </label>
@@ -35,12 +42,13 @@ export function MeterFields({ motorcycle }: { motorcycle: Motorcycle }) {
           Ure motorja
           <input
             name="engineHours"
+            defaultValue={toInput(initial?.engineHours)}
             inputMode="decimal"
             autoComplete="off"
             aria-describedby="hours-hint"
           />
           <small id="hours-hint" className="muted">
-            Zadnji vpis: {formatHours(currentHours ?? 0)}
+            Trenutno stanje: {formatHours(currentHours ?? 0)}
           </small>
         </label>
       )}

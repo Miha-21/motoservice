@@ -8,15 +8,12 @@ import { ServicesService } from './services.service';
 
 describe('ServicesService', () => {
   const service = { create: jest.fn(), findMany: jest.fn() };
-  const odometerReading = { create: jest.fn() };
   const count = jest.fn();
   const assertCanRead = jest.fn();
   const assertValid = jest.fn();
   const prisma = {
     service,
-    odometerReading,
     serviceType: { count },
-    $transaction: (run: (tx: unknown) => unknown) => run(prisma),
   };
   const services = new ServicesService(
     prisma as unknown as PrismaService,
@@ -32,6 +29,8 @@ describe('ServicesService', () => {
   };
   const row = (...prices: (string | null)[]) => ({
     id: 's1',
+    addedBy: { id: 'u1' },
+    createdAt: new Date(),
     items: prices.map((price) => ({
       price: price === null ? null : new Prisma.Decimal(price),
     })),
@@ -49,15 +48,15 @@ describe('ServicesService', () => {
       motorcycleId: 'm1',
       date: new Date('2026-09-12'),
       km: 22960,
-      engineHours: undefined,
+      engineHours: null,
     };
-    expect(odometerReading.create).toHaveBeenCalledWith({ data: state });
     expect(service.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: {
           ...state,
           note: null,
           addedById: 'u1',
+          reading: { create: state },
           items: {
             create: [{ serviceTypeId: 'oil-change', parts: null, price: 98 }],
           },
@@ -68,8 +67,13 @@ describe('ServicesService', () => {
 
   it('brez stanja števca ne ustvari vpisa števca', async () => {
     await services.create(user, 'm1', { ...dto, km: null });
-    expect(service.create).toHaveBeenCalled();
-    expect(odometerReading.create).not.toHaveBeenCalled();
+    expect(service.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.not.objectContaining({
+          reading: expect.anything() as object,
+        }) as object,
+      }),
+    );
   });
 
   it('ista vrsta posega se sme ponoviti, neznana pa ne', async () => {
