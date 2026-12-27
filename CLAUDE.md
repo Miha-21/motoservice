@@ -270,6 +270,8 @@ Vsak klic razen `auth/*` zahteva `Authorization: Bearer <JWT>`.
 | GET | `/workshop/motorcycles` | motocikli z aktivnim dostopom | WORKSHOP | Should |
 | POST | `/services/:id/attachments` | naloži JPG/PNG/PDF do 10 MB | avtor servisa | Should |
 | GET | `/motorcycles/:id/export.pdf` | izvoz zgodovine | OWNER | Should |
+| GET | `/push/key` | javni ključ VAPID, `null` = izklopljeno | OWNER | Could |
+| POST | `/push/subscriptions` | naroči brskalnik na opomnike | OWNER | Could |
 | GET | `/motorcycles/:id/costs?year=` | stroški po mesecih in vrsti | OWNER | Could |
 
 Primer telesa `POST /motorcycles/:id/services`:
@@ -358,7 +360,7 @@ Testi naj uporabljajo fiksen »danes« (podaj ga kot argument), ne `new Date()` 
 
 - **Priloge**: Multer, preveri tip in velikost, lokalno v `uploads/` ali S3-združljiva shramba; v bazi samo pot.
 - **PDF**: `pdfkit`; podatki motocikla in zgodovina, ob izvozu zapiši `PdfExport` s kodo in SHA-256.
-- **Opomniki**: `@nestjs/schedule`, dnevno ob 7.00; potisna obvestila prek FCM; isti opomnik največ enkrat na teden.
+- **Opomniki**: `@nestjs/schedule`, dnevno ob 7.00; potisna obvestila prek Web Push (ključa VAPID), za Android pozneje FCM; isti opomnik največ enkrat na teden.
 
 ## 12. CI (GitHub Actions)
 

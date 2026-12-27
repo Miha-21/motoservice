@@ -152,6 +152,15 @@ export const register = (user: NewUser) =>
 
 export const getProfile = () => request<UserProfile>('/users/me');
 
+/** Javni ključ za obvestila, `null`, če so v zaledju izklopljena. */
+export const getPushKey = () =>
+  request<{ publicKey: string | null }>('/push/key');
+
+export const savePushSubscription = (
+  subscription: Pick<PushSubscriptionJSON, 'endpoint' | 'keys'>,
+) =>
+  request<void>('/push/subscriptions', { method: 'POST', body: subscription });
+
 export const getMotorcycles = () =>
   request<MotorcycleListItem[]>('/motorcycles');
 

@@ -1,0 +1,22 @@
+name: Jutranji opomniki
+
+# Brezplačno zaledje na Renderju po 15 minutah mirovanja zaspi. Klic ga zbudi,
+# ob zagonu pa samo pošlje opomnike, ki jih ob 7.00 ni moglo.
+on:
+  schedule:
+    # 6.17 UTC je v Sloveniji 7.17 pozimi in 8.17 poleti.
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wake:
+    name: Zbudi zaledje
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: >-
+          curl --fail --silent --show-error --max-time 120
+          --retry 4 --retry-delay 15 --retry-all-errors
+          https://motoservice-api.onrender.com/api/v1/health

@@ -22,17 +22,18 @@ enum AccessStatus {
 }
 
 model User {
-  id            String           @id @default(uuid())
-  email         String           @unique
-  passwordHash  String
-  firstName     String
-  lastName      String
-  role          Role             @default(OWNER)
-  workshopName  String? // samo za WORKSHOP
-  motorcycles   Motorcycle[]     @relation("Owner")
-  accesses      WorkshopAccess[] @relation("Workshop")
-  servicesAdded Service[]        @relation("AddedBy")
-  createdAt     DateTime         @default(now())
+  id                String             @id @default(uuid())
+  email             String             @unique
+  passwordHash      String
+  firstName         String
+  lastName          String
+  role              Role               @default(OWNER)
+  workshopName      String? // samo za WORKSHOP
+  motorcycles       Motorcycle[]       @relation("Owner")
+  accesses          WorkshopAccess[]   @relation("Workshop")
+  servicesAdded     Service[]          @relation("AddedBy")
+  createdAt         DateTime           @default(now())
+  pushSubscriptions PushSubscription[]
 }
 
 model Motorcycle {
@@ -53,6 +54,7 @@ model Motorcycle {
   accesses     WorkshopAccess[]
   exports      PdfExport[]
   createdAt    DateTime          @default(now())
+  reminders    SentReminder[]
 
   @@index([ownerId])
 }
@@ -104,13 +106,14 @@ model ServiceItem {
 }
 
 model ServiceType {
-  id             String        @id // npr. "oil-change"
+  id             String         @id // npr. "oil-change"
   name           String // npr. "Menjava olja in filtra"
   category       String // Motor, Pogon, Zavore ...
   intervalKm     Int?
   intervalHours  Float?
   intervalMonths Int?
   items          ServiceItem[]
+  reminders      SentReminder[]
 }
 
 model WorkshopAccess {
@@ -147,4 +150,30 @@ model PdfExport {
   createdAt    DateTime   @default(now())
 
   @@index([motorcycleId])
+}
+
+/// Naročnina brskalnika na potisna obvestila (Web Push).
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Kdaj je bil opomnik nazadnje poslan, da se ne ponovi prej kot v enem tednu.
+model SentReminder {
+  motorcycleId  String
+  motorcycle    Motorcycle  @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
+  serviceTypeId String
+  serviceType   ServiceType @relation(fields: [serviceTypeId], references: [id], onDelete: Cascade)
+  /// SOON ali OVERDUE; prehod v zamudo je nov opomnik.
+  status        String
+  sentAt        DateTime
+
+  @@id([motorcycleId, serviceTypeId, status])
 }

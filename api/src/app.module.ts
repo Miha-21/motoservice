@@ -7,6 +7,7 @@ import { ExportModule } from './export/export.module';
 import { HealthModule } from './health/health.module';
 import { MotorcyclesModule } from './motorcycles/motorcycles.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { RemindersModule } from './reminders/reminders.module';
 import { ServicesModule } from './services/services.module';
 import { UsersModule } from './users/users.module';
 import { WorkshopAccessModule } from './workshop-access/workshop-access.module';
@@ -20,6 +21,7 @@ import { WorkshopAccessModule } from './workshop-access/workshop-access.module';
     CatalogModule,
     MotorcyclesModule,
     ServicesModule,
+    RemindersModule,
     WorkshopAccessModule,
     ExportModule,
     CostsModule,

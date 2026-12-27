@@ -3,8 +3,15 @@ import { Link, Outlet } from 'react-router';
 import { getProfile } from '../api/client';
 import { endSession } from '../api/session';
 import { displayName } from '../lib/format';
+import { disablePush } from '../lib/push';
 import { ErrorMessage } from './ErrorMessage';
 import { Loading } from './Loading';
+
+/** Naslednji uporabnik te naprave ne sme dobivati obvestil prejšnjega. */
+function logout() {
+  disablePush().catch(() => undefined);
+  endSession();
+}
 
 export function Layout() {
   const profile = useQuery({ queryKey: ['me'], queryFn: getProfile });
@@ -18,7 +25,7 @@ export function Layout() {
         <span className="user">
           {profile.data && displayName(profile.data)}
         </span>
-        <button type="button" onClick={endSession}>
+        <button type="button" onClick={logout}>
           Odjava
         </button>
       </header>

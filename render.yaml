@@ -41,6 +41,13 @@ services:
       # Geslo demo računov, vpišeš ga v Render. Če je prazno, se ne ustvarijo.
       - key: DEMO_PASSWORD
         sync: false
+      # Ključa za potisna obvestila, vpišeš ju v Render. Brez njiju so izklopljena.
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: https://motoservice-web.onrender.com
 
   - type: web
     name: motoservice-web
