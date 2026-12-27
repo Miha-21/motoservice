@@ -86,7 +86,14 @@ export function MotorcycleDetailPage() {
 
             <section aria-labelledby="history">
               <h2 id="history">Zgodovina servisov</h2>
-              {isOwner && <ExportButton motorcycle={data} />}
+              {isOwner && (
+                <div className="actions">
+                  <ExportButton motorcycle={data} />
+                  <Link to="stroski" className="button">
+                    Stroški
+                  </Link>
+                </div>
+              )}
               <QueryResult query={services}>
                 {(items) =>
                   items.length === 0 ? (

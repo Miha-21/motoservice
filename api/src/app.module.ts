@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
+import { CostsModule } from './costs/costs.module';
 import { ExportModule } from './export/export.module';
 import { HealthModule } from './health/health.module';
 import { MotorcyclesModule } from './motorcycles/motorcycles.module';
@@ -21,6 +22,7 @@ import { WorkshopAccessModule } from './workshop-access/workshop-access.module';
     ServicesModule,
     WorkshopAccessModule,
     ExportModule,
+    CostsModule,
     HealthModule,
   ],
 })

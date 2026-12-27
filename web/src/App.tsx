@@ -11,6 +11,7 @@ import { OwnerOnly } from './auth/OwnerOnly';
 import { RequireAuth } from './auth/RequireAuth';
 import { EditMotorcyclePage } from './pages/EditMotorcyclePage';
 import { EditServicePage } from './pages/EditServicePage';
+import { CostsPage } from './pages/CostsPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MotorcycleDetailPage } from './pages/MotorcycleDetailPage';
@@ -58,6 +59,7 @@ export function App() {
               path="/motocikli/:id/uredi"
               element={<EditMotorcyclePage />}
             />
+            <Route path="/motocikli/:id/stroski" element={<CostsPage />} />
             <Route path="/motocikli/:id/stevec" element={<NewReadingPage />} />
           </Route>
         </Route>

@@ -153,3 +153,14 @@ export interface Reading {
   /** Vpis je nastal s servisom in se ureja z njim. */
   fromService: boolean;
 }
+
+export interface Costs {
+  year: number;
+  total: number;
+  /** Vsote od januarja do decembra. */
+  months: number[];
+  /** Najdražja vrsta je prva. */
+  byType: { serviceTypeId: string; name: string; total: number }[];
+  /** Leta z vpisanimi stroški, najnovejše prvo. */
+  years: number[];
+}

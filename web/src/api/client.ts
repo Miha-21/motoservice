@@ -6,6 +6,7 @@ import {
   startSession,
 } from './session';
 import type {
+  Costs,
   Motorcycle,
   MotorcycleListItem,
   NewMotorcycle,
@@ -237,3 +238,9 @@ export const deleteReading = (id: string, readingId: string) =>
   request<void>(`${motorcyclePath(id)}/readings/${readingId}`, {
     method: 'DELETE',
   });
+
+/** Brez leta vrne stroške za letos. */
+export const getCosts = (id: string, year?: number) =>
+  request<Costs>(
+    `${motorcyclePath(id)}/costs${year === undefined ? '' : `?year=${year}`}`,
+  );

@@ -13,7 +13,7 @@ export function ExportButton({ motorcycle }: { motorcycle: Motorcycle }) {
   });
 
   return (
-    <div className="export">
+    <div>
       <button
         type="button"
         disabled={download.isPending}
