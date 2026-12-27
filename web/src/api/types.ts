@@ -73,6 +73,8 @@ export interface Service {
   >;
   items: ServiceItem[];
   totalPrice: number | null;
+  /** Svoj vnos, pri delavnici samo prvih 24 ur. */
+  canEdit: boolean;
 }
 
 export interface ServiceType {

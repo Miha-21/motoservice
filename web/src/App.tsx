@@ -10,6 +10,7 @@ import { subscribeToSession } from './api/session';
 import { OwnerOnly } from './auth/OwnerOnly';
 import { RequireAuth } from './auth/RequireAuth';
 import { EditMotorcyclePage } from './pages/EditMotorcyclePage';
+import { EditServicePage } from './pages/EditServicePage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MotorcycleDetailPage } from './pages/MotorcycleDetailPage';
@@ -46,6 +47,10 @@ export function App() {
           <Route
             path="/motocikli/:id/nov-servis"
             element={<NewServicePage />}
+          />
+          <Route
+            path="/motocikli/:id/servisi/:serviceId"
+            element={<EditServicePage />}
           />
           <Route element={<OwnerOnly />}>
             <Route path="/motocikli/nov" element={<NewMotorcyclePage />} />

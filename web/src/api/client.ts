@@ -40,7 +40,7 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
 }
 
@@ -164,6 +164,22 @@ export const createService = (id: string, service: NewService) =>
     method: 'POST',
     body: service,
   });
+
+const servicePath = (id: string, serviceId: string) =>
+  `${motorcyclePath(id)}/services/${encodeURIComponent(serviceId)}`;
+
+export const updateService = (
+  id: string,
+  serviceId: string,
+  service: NewService,
+) =>
+  request<Service>(servicePath(id, serviceId), {
+    method: 'PUT',
+    body: service,
+  });
+
+export const deleteService = (id: string, serviceId: string) =>
+  request<void>(servicePath(id, serviceId), { method: 'DELETE' });
 
 export const getServiceTypes = () =>
   request<ServiceType[]>('/catalog/service-types');

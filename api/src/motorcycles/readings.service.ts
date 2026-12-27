@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth-user';
 import { today } from '../common/dates';
-import type { Motorcycle } from '../generated/prisma/client';
+import type { Motorcycle, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReadingDto } from './dto/create-reading.dto';
 import { ReadingDto } from './dto/reading.dto';
@@ -32,6 +32,7 @@ export class ReadingsService {
         km: dto.km,
         engineHours: dto.engineHours,
       },
+      omit: { serviceId: true },
     });
   }
 
@@ -43,6 +44,7 @@ export class ReadingsService {
   async assertValid(
     motorcycle: Motorcycle,
     reading: CreateReadingDto,
+    ignoreServiceId?: string,
   ): Promise<void> {
     if (reading.date > today()) {
       throw new BadRequestException('Datum ne sme biti v prihodnosti.');
@@ -57,13 +59,20 @@ export class ReadingsService {
     }
 
     const date = new Date(reading.date);
+    // Pri urejanju servisa njegov dosedanji vpis ne šteje.
+    const where: Prisma.OdometerReadingWhereInput = {
+      motorcycleId: motorcycle.id,
+      ...(ignoreServiceId && {
+        OR: [{ serviceId: null }, { serviceId: { not: ignoreServiceId } }],
+      }),
+    };
     const [before, after] = await Promise.all([
       this.prisma.odometerReading.aggregate({
-        where: { motorcycleId: motorcycle.id, date: { lte: date } },
+        where: { ...where, date: { lte: date } },
         _max: { km: true, engineHours: true },
       }),
       this.prisma.odometerReading.aggregate({
-        where: { motorcycleId: motorcycle.id, date: { gt: date } },
+        where: { ...where, date: { gt: date } },
         _min: { km: true, engineHours: true },
       }),
     ]);

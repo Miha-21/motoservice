@@ -80,3 +80,7 @@ export const todayIso = () =>
 export const displayName = (
   user: Pick<UserProfile, 'firstName' | 'lastName' | 'workshopName'>,
 ) => user.workshopName ?? `${user.firstName} ${user.lastName}`;
+
+/** Število za vnosno polje, z decimalno vejico in brez ločil tisočic. */
+export const toInput = (value?: number | null) =>
+  value?.toString().replace('.', ',');

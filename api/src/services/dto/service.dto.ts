@@ -77,4 +77,9 @@ export class ServiceDto {
     description: 'Vsota cen postavk, `null`, če nobena nima cene.',
   })
   totalPrice: number | null;
+
+  @ApiProperty({
+    description: 'Ali ga prijavljeni uporabnik sme urediti in izbrisati.',
+  })
+  canEdit: boolean;
 }

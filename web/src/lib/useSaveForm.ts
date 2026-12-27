@@ -2,25 +2,28 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 
-/**
- * Shrani obrazec, osveži vse podatke o motociklih (seznam, stanje števca, roke,
- * zgodovino) in odpre pot, ki jo vrne `target`.
- */
+/** Osveži vse podatke o motociklih (seznam, števec, roke, zgodovino) in odpre pot. */
+export function useRefreshAndOpen() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  return async (path: string) => {
+    await queryClient.invalidateQueries({
+      queryKey: ['motorcycles'],
+      refetchType: 'all',
+    });
+    await navigate(path, { replace: true });
+  };
+}
+
+/** Shrani obrazec in odpre pot, ki jo vrne `target`. */
 export function useSaveForm<T>(
   save: (form: FormData) => Promise<T>,
   target: (result: T) => string,
 ) {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const refreshAndOpen = useRefreshAndOpen();
   const mutation = useMutation({
     mutationFn: async (form: FormData) => save(form),
-    onSuccess: async (result) => {
-      await queryClient.invalidateQueries({
-        queryKey: ['motorcycles'],
-        refetchType: 'all',
-      });
-      await navigate(target(result), { replace: true });
-    },
+    onSuccess: (result) => refreshAndOpen(target(result)),
   });
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {

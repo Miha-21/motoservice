@@ -138,6 +138,16 @@ function ServiceEntry({ service }: { service: Service }) {
         ))}
       </ul>
       {service.note && <p className="note">{service.note}</p>}
+      {service.canEdit && (
+        <p>
+          <Link
+            to={`servisi/${service.id}`}
+            aria-label={`Uredi servis ${formatDate(service.date)}`}
+          >
+            Uredi
+          </Link>
+        </p>
+      )}
     </li>
   );
 }
