@@ -37,6 +37,10 @@ export function ReminderSettings() {
               {state.data === 'on' ? 'Izklopi opomnike' : 'Vklopi opomnike'}
             </button>
           </div>
+          {/* Brskalnik se prvič prijavlja pri svojem ponudniku obvestil. */}
+          {toggle.isPending && state.data === 'off' && (
+            <p role="status">Vklapljam, to lahko traja do ene minute …</p>
+          )}
         </>
       )}
     </section>
