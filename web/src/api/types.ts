@@ -86,6 +86,8 @@ export interface ServiceType {
   intervalMonths: number | null;
 }
 
+export type NewServiceType = Omit<ServiceType, 'id'>;
+
 export interface NewService {
   /** LLLL-MM-DD */
   date: string;

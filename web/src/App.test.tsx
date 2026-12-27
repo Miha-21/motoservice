@@ -125,14 +125,4 @@ describe('seja', () => {
     expect(await screen.findByLabelText('Geslo')).toBeVisible();
     expect(getRefreshToken()).toBeNull();
   });
-
-  it('skrbniku pove, da pogled zanj ni na voljo', async () => {
-    startSession({ accessToken: 'a1', refreshToken: 'r1' });
-    mockApi({
-      'GET /users/me': requires('a1', { ...owner, role: 'ADMIN' }),
-    });
-    renderApp();
-
-    expect(await screen.findByText(/lastnikom in delavnicam/)).toBeVisible();
-  });
 });

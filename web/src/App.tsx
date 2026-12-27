@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { ApiError } from './api/client';
 import { subscribeToSession } from './api/session';
-import { OwnerOnly } from './auth/OwnerOnly';
 import { RequireAuth } from './auth/RequireAuth';
+import { RequireRole } from './auth/RequireRole';
 import { EditMotorcyclePage } from './pages/EditMotorcyclePage';
 import { EditServicePage } from './pages/EditServicePage';
 import { CostsPage } from './pages/CostsPage';
@@ -19,6 +19,7 @@ import { NewMotorcyclePage } from './pages/NewMotorcyclePage';
 import { NewReadingPage } from './pages/NewReadingPage';
 import { NewServicePage } from './pages/NewServicePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ServiceTypePage } from './pages/ServiceTypePage';
 
 const queryConfig: QueryClientConfig = {
   defaultOptions: {
@@ -44,16 +45,22 @@ export function App() {
         <Route path="/registracija" element={<RegisterPage />} />
         <Route element={<RequireAuth />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/motocikli/:id" element={<MotorcycleDetailPage />} />
-          <Route
-            path="/motocikli/:id/nov-servis"
-            element={<NewServicePage />}
-          />
-          <Route
-            path="/motocikli/:id/servisi/:serviceId"
-            element={<EditServicePage />}
-          />
-          <Route element={<OwnerOnly />}>
+          <Route element={<RequireRole roles={['ADMIN']} />}>
+            <Route path="/sifrant/nova" element={<ServiceTypePage />} />
+            <Route path="/sifrant/:typeId" element={<ServiceTypePage />} />
+          </Route>
+          <Route element={<RequireRole roles={['OWNER', 'WORKSHOP']} />}>
+            <Route path="/motocikli/:id" element={<MotorcycleDetailPage />} />
+            <Route
+              path="/motocikli/:id/nov-servis"
+              element={<NewServicePage />}
+            />
+            <Route
+              path="/motocikli/:id/servisi/:serviceId"
+              element={<EditServicePage />}
+            />
+          </Route>
+          <Route element={<RequireRole roles={['OWNER']} />}>
             <Route path="/motocikli/nov" element={<NewMotorcyclePage />} />
             <Route
               path="/motocikli/:id/uredi"
