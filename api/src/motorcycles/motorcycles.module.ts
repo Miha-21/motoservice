@@ -9,6 +9,6 @@ import { ReadingsService } from './readings.service';
   imports: [ScheduleModule],
   controllers: [MotorcyclesController],
   providers: [MotorcyclesService, ReadingsService, MotorcycleAccessService],
-  exports: [ReadingsService, MotorcycleAccessService],
+  exports: [MotorcyclesService, ReadingsService, MotorcycleAccessService],
 })
 export class MotorcyclesModule {}

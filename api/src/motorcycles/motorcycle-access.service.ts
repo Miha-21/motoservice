@@ -8,6 +8,13 @@ import {
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
+/** Pogoj za dostop, ki ni preklican in še ni potekel. */
+export const activeAccess = () =>
+  ({
+    status: AccessStatus.ACTIVE,
+    validUntil: { gt: new Date() },
+  }) satisfies Prisma.WorkshopAccessWhereInput;
+
 /**
  * Edino mesto, ki odloča, kdo sme do motocikla. Tuj in neobstoječ motocikel
  * vrneta enako napako 404, da obstoja ne razkrijemo.
@@ -24,8 +31,7 @@ export class MotorcycleAccessService {
         accesses: {
           some: {
             workshopId: user.id,
-            status: AccessStatus.ACTIVE,
-            validUntil: { gt: new Date() },
+            ...activeAccess(),
           },
         },
       });
