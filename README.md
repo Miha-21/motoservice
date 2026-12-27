@@ -109,6 +109,18 @@ oziroma `VITE_API_URL` (naslov zaledja).
 
 Vsaka sprememba na `main` se namesti sama, ko CI uspe. Migracije in šifrant se posodobijo ob zagonu.
 
+### Potisna obvestila
+
+Lastnik jih vklopi na seznamu motociklov. Zaledje vsak dan ob 7.00 preveri roke in o vsakem posegu, ki je kmalu na
+vrsti ali zamuja, obvesti največ enkrat na teden. Brez ključev so obvestila izklopljena in gumba v aplikaciji ni.
+
+1. V mapi `api/` zaženi `npx web-push generate-vapid-keys`.
+2. V Render pri storitvi `motoservice-api` pod **Environment** vpiši `VAPID_PUBLIC_KEY` in `VAPID_PRIVATE_KEY`
+   (lokalno v `api/.env`). Zasebnega ključa ne commitaj. Ob menjavi ključev morajo uporabniki obvestila znova vklopiti.
+
+Brezplačno zaledje ponoči spi, zato ga zjutraj zbudi [reminders.yml](.github/workflows/reminders.yml).
+Če je bilo ob 7.00 ugasnjeno, preveri roke ob zagonu (med 7.00 in 21.00).
+
 Omejitve brezplačnega paketa:
 
 - Zaledje po 15 minutah mirovanja zaspi, prvi naslednji klic zato traja približno minuto.

@@ -15,6 +15,9 @@ export default function globalSetup() {
   process.env.DATABASE_URL = url.toString();
   process.env.JWT_ACCESS_SECRET = 'e2e-access';
   process.env.JWT_REFRESH_SECRET = 'e2e-refresh';
+  // Testi nikoli ne pošiljajo pravih obvestil.
+  process.env.VAPID_PUBLIC_KEY = '';
+  process.env.VAPID_PRIVATE_KEY = '';
   execSync('npx prisma migrate deploy', { stdio: 'pipe' });
   // V produkcijskem načinu seed vpiše samo šifrant, brez demo podatkov.
   execSync('npx prisma db seed', {

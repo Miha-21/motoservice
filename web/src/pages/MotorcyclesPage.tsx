@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { getMotorcycles } from '../api/client';
 import { MotorcycleCard } from '../components/MotorcycleCard';
 import { QueryResult } from '../components/QueryResult';
+import { ReminderSettings } from '../components/ReminderSettings';
 
 export function MotorcyclesPage() {
   const motorcycles = useQuery({
@@ -34,6 +35,7 @@ export function MotorcyclesPage() {
           Dodaj motocikel
         </Link>
       </div>
+      <ReminderSettings />
     </>
   );
 }
