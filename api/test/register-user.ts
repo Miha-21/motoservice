@@ -11,8 +11,9 @@ export async function registerUser(
   role: 'OWNER' | 'WORKSHOP' = 'OWNER',
 ) {
   const server = app.getHttpServer();
+  const email = `${randomUUID()}@example.com`;
   const credentials = {
-    email: `${randomUUID()}@example.com`,
+    email,
     password: 'varno-geslo',
   };
   const registered = await request(server)
@@ -31,16 +32,18 @@ export async function registerUser(
     .expect(200);
 
   const { accessToken } = login.body as TokensDto;
-  const send = (method: 'get' | 'post' | 'patch', path: string) =>
+  const send = (method: 'get' | 'post' | 'patch' | 'delete', path: string) =>
     request(server)
       [method](`/api/v1${path}`)
       .set('Authorization', `Bearer ${accessToken}`);
 
   return {
     id: (registered.body as UserProfileDto).id,
+    email,
     get: (path: string) => send('get', path),
     post: (path: string, body: object) => send('post', path).send(body),
     patch: (path: string, body: object) => send('patch', path).send(body),
+    delete: (path: string) => send('delete', path),
   };
 }
 

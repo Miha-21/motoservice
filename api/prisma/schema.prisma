@@ -118,7 +118,8 @@ model WorkshopAccess {
   validUntil   DateTime
   status       AccessStatus @default(ACTIVE)
 
-  @@index([motorcycleId])
+  // Ena vrstica na par; ponovna dodelitev jo posodobi.
+  @@unique([motorcycleId, workshopId])
   @@index([workshopId])
 }
 

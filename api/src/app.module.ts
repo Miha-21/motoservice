@@ -7,6 +7,7 @@ import { MotorcyclesModule } from './motorcycles/motorcycles.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ServicesModule } from './services/services.module';
 import { UsersModule } from './users/users.module';
+import { WorkshopAccessModule } from './workshop-access/workshop-access.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { UsersModule } from './users/users.module';
     CatalogModule,
     MotorcyclesModule,
     ServicesModule,
+    WorkshopAccessModule,
     HealthModule,
   ],
 })

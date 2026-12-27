@@ -1,4 +1,5 @@
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
 const dateFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Ljubljana',
@@ -36,4 +37,13 @@ export function addMonths(date: string, months: number): string {
 /** Število dni od `from` do `to`, negativno, če je `to` prej. */
 export function daysBetween(from: string, to: string): number {
   return (Date.parse(to) - Date.parse(from)) / DAY_MS;
+}
+
+/** Zadnji trenutek dneva v Sloveniji, upošteva poletni čas. */
+export function endOfLocalDay(date: string): Date {
+  const [year, month, day] = date.split('-').map(Number);
+  // Polnoč je po UTC ob 22.00 (poleti) ali 23.00 (pozimi).
+  const summerMidnight = Date.UTC(year, month - 1, day + 1, -2);
+  const isSummer = toLocalDate(new Date(summerMidnight)) > date;
+  return new Date(summerMidnight + (isSummer ? 0 : HOUR_MS) - 1);
 }

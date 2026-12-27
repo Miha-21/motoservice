@@ -22,6 +22,13 @@ export class MotorcyclesService {
       where: { ownerId: user.id },
       orderBy: { createdAt: 'asc' },
     });
+    return this.toListItems(motorcycles);
+  }
+
+  /** Doda trenutno stanje in najnujnejši poseg, vrstni red ohrani. */
+  async toListItems(
+    motorcycles: Motorcycle[],
+  ): Promise<MotorcycleListItemDto[]> {
     const [items, schedules] = await Promise.all([
       this.withCurrentState(motorcycles),
       this.schedule.compute(motorcycles),

@@ -1,4 +1,4 @@
-import { addMonths, daysBetween, toLocalDate } from './dates';
+import { addMonths, daysBetween, endOfLocalDay, toLocalDate } from './dates';
 
 describe('datumi', () => {
   it('toLocalDate upošteva slovenski čas pozimi in poleti', () => {
@@ -14,6 +14,16 @@ describe('datumi', () => {
     ['2026-11-30', 3, '2027-02-28'],
   ])('addMonths(%s, %i) = %s', (date, months, expected) => {
     expect(addMonths(date, months)).toBe(expected);
+  });
+
+  it.each([
+    ['2026-12-31', '2026-12-31T22:59:59.999Z'],
+    ['2026-07-01', '2026-07-01T21:59:59.999Z'],
+    // Dneva, ko se ura premakne naprej in nazaj.
+    ['2026-03-29', '2026-03-29T21:59:59.999Z'],
+    ['2026-10-25', '2026-10-25T22:59:59.999Z'],
+  ])('endOfLocalDay(%s) = %s', (date, expected) => {
+    expect(endOfLocalDay(date).toISOString()).toBe(expected);
   });
 
   it('daysBetween ni odvisen od premika ure', () => {
