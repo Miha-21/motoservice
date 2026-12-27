@@ -12,6 +12,8 @@ const json = {
 };
 let subscribed: boolean;
 let saved: unknown[];
+/** Brskalnik naročnino vrne šele, ko se to razreši. */
+let subscribing: Promise<void>;
 
 /** Nadomesti vmesnike brskalnika, ki jih jsdom nima. */
 function setup(permission: NotificationPermission, publicKey: string | null) {
@@ -23,6 +25,7 @@ function setup(permission: NotificationPermission, publicKey: string | null) {
     pushManager: {
       getSubscription: async () => (subscribed ? subscription : null),
       subscribe: async () => {
+        await subscribing;
         subscribed = true;
         return subscription;
       },
@@ -59,6 +62,7 @@ beforeEach(() => {
   startSession({ accessToken: 'a1', refreshToken: 'r1' });
   subscribed = false;
   saved = [];
+  subscribing = Promise.resolve();
 });
 afterEach(() => {
   Reflect.deleteProperty(navigator, 'serviceWorker');
@@ -77,6 +81,20 @@ it('opomnike vklopi in izklopi', async () => {
     await screen.findByRole('button', { name: 'Vklopi opomnike' }),
   ).toBeVisible();
   expect(subscribed).toBe(false);
+});
+
+it('med vklapljanjem pove, da lahko traja', async () => {
+  let resolve = () => {};
+  subscribing = new Promise((done) => (resolve = done));
+  setup('default', 'kljuc');
+  const button = await screen.findByRole('button', { name: 'Vklopi opomnike' });
+  await userEvent.click(button);
+  expect(await screen.findByText(/^Vklapljam/)).toBeVisible();
+  expect(button).toBeDisabled();
+
+  resolve();
+  await screen.findByRole('button', { name: 'Izklopi opomnike' });
+  expect(screen.queryByText(/^Vklapljam/)).toBeNull();
 });
 
 it('pove, da so obvestila blokirana', async () => {
