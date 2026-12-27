@@ -8,6 +8,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { ApiError } from './api/client';
 import { subscribeToSession } from './api/session';
 import { RequireAuth } from './auth/RequireAuth';
+import { EditMotorcyclePage } from './pages/EditMotorcyclePage';
 import { LoginPage } from './pages/LoginPage';
 import { MotorcycleDetailPage } from './pages/MotorcycleDetailPage';
 import { MotorcyclesPage } from './pages/MotorcyclesPage';
@@ -41,6 +42,7 @@ export function App() {
         <Route element={<RequireAuth />}>
           <Route path="/" element={<MotorcyclesPage />} />
           <Route path="/motocikli/nov" element={<NewMotorcyclePage />} />
+          <Route path="/motocikli/:id/uredi" element={<EditMotorcyclePage />} />
           <Route path="/motocikli/:id/stevec" element={<NewReadingPage />} />
           <Route path="/motocikli/:id" element={<MotorcycleDetailPage />} />
           <Route
