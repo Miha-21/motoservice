@@ -95,16 +95,6 @@ button:disabled {
   padding-top: 4rem;
 }
 
-.login form {
-  display: grid;
-  gap: 1rem;
-}
-
-.login label {
-  display: grid;
-  gap: 0.25rem;
-}
-
 .motorcycles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
@@ -355,4 +345,8 @@ fieldset > button {
 
 fieldset > .fields {
   margin-top: 0.75rem;
+}
+
+.switch {
+  margin-top: 1.5rem;
 }

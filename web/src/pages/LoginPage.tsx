@@ -1,10 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { login } from '../api/client';
 import { useSession } from '../auth/useSession';
-import { ErrorMessage } from '../components/ErrorMessage';
-import { Loading } from '../components/Loading';
+import { SubmitButton } from '../components/SubmitButton';
 
 export function LoginPage() {
   const session = useSession();
@@ -28,7 +27,7 @@ export function LoginPage() {
   return (
     <main className="login">
       <h1>MotoService</h1>
-      <form onSubmit={onSubmit}>
+      <form className="form" onSubmit={onSubmit}>
         <label>
           E-poštni naslov
           <input name="email" type="email" autoComplete="username" required />
@@ -42,12 +41,11 @@ export function LoginPage() {
             required
           />
         </label>
-        {submit.isError && <ErrorMessage error={submit.error} />}
-        <button type="submit" className="primary" disabled={submit.isPending}>
-          Prijava
-        </button>
-        {submit.isPending && <Loading />}
+        <SubmitButton mutation={submit}>Prijava</SubmitButton>
       </form>
+      <p className="switch">
+        Še nimaš računa? <Link to="/registracija">Ustvari račun</Link>
+      </p>
     </main>
   );
 }

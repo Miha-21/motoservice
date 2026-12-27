@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it } from 'vitest';
 import { App } from '../App';
-import { startSession } from '../api/session';
+import { endSession, startSession } from '../api/session';
 import { mockApi } from '../test-api';
 
 const motorcycle = {
@@ -133,4 +133,41 @@ it('napaka v enem delu ne skrije drugih', async () => {
 
   expect(await screen.findByText('Izračun ni uspel.')).toBeVisible();
   expect(await screen.findByText('12. sep. 2026')).toBeVisible();
+});
+
+async function logIn() {
+  await userEvent.type(
+    await screen.findByLabelText('E-poštni naslov'),
+    'a@b.si',
+  );
+  await userEvent.type(screen.getByLabelText('Geslo'), 'geslo123');
+  await userEvent.click(screen.getByRole('button', { name: 'Prijava' }));
+}
+const loginApi = {
+  ...api,
+  'POST /auth/login': () => ({
+    body: { accessToken: 'a2', refreshToken: 'r2' },
+  }),
+};
+
+it('po odjavi se nova prijava začne na seznamu', async () => {
+  mockApi(loginApi);
+  renderAt('/motocikli/m1');
+  await userEvent.click(await screen.findByRole('button', { name: 'Odjava' }));
+  await logIn();
+
+  expect(
+    await screen.findByRole('heading', { name: 'Moji motocikli' }),
+  ).toBeVisible();
+});
+
+it('neposredna povezava se odpre po prijavi', async () => {
+  endSession();
+  mockApi(loginApi);
+  renderAt('/motocikli/m1');
+  await logIn();
+
+  expect(
+    await screen.findByRole('heading', { name: 'Naslednji posegi' }),
+  ).toBeVisible();
 });

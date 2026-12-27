@@ -11,6 +11,7 @@ import type {
   NewMotorcycle,
   NewReading,
   NewService,
+  NewUser,
   NextDue,
   Service,
   ServiceType,
@@ -132,6 +133,10 @@ export async function login(email: string, password: string): Promise<void> {
   });
   startSession(tokens);
 }
+
+/** Ustvari račun, uporabnika pa ne prijavi. */
+export const register = (user: NewUser) =>
+  send<UserProfile>('/auth/register', { method: 'POST', body: user });
 
 export const getProfile = () => request<UserProfile>('/users/me');
 

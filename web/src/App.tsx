@@ -14,6 +14,7 @@ import { MotorcyclesPage } from './pages/MotorcyclesPage';
 import { NewMotorcyclePage } from './pages/NewMotorcyclePage';
 import { NewReadingPage } from './pages/NewReadingPage';
 import { NewServicePage } from './pages/NewServicePage';
+import { RegisterPage } from './pages/RegisterPage';
 
 const queryConfig: QueryClientConfig = {
   defaultOptions: {
@@ -36,6 +37,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <Routes>
         <Route path="/prijava" element={<LoginPage />} />
+        <Route path="/registracija" element={<RegisterPage />} />
         <Route element={<RequireAuth />}>
           <Route path="/" element={<MotorcyclesPage />} />
           <Route path="/motocikli/nov" element={<NewMotorcyclePage />} />

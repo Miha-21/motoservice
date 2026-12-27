@@ -116,3 +116,11 @@ export interface NewMotorcycle {
   initialKm: number;
   initialHours: number | null;
 }
+
+/** Vloga je privzeto lastnik. */
+export interface NewUser {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+}
