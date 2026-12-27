@@ -94,7 +94,11 @@ it('uredi servis in ohrani nespremenjena polja', async () => {
     screen.getByRole('button', { name: 'Shrani spremembe' }),
   );
 
-  expect(await screen.findByText('Popravljeno')).toBeVisible();
+  // Opomba je med osveževanjem kratek čas tudi v polju obrazca.
+  const history = await screen.findByRole('region', {
+    name: 'Zgodovina servisov',
+  });
+  expect(within(history).getByText('Popravljeno')).toBeVisible();
   expect(sent).toEqual([
     {
       date: '2026-09-12',
