@@ -30,10 +30,8 @@ export function Layout() {
             error={profile.error}
             onRetry={() => void profile.refetch()}
           />
-        ) : profile.data.role !== 'ADMIN' ? (
-          <Outlet context={profile.data} />
         ) : (
-          <p>Spletna aplikacija je na voljo lastnikom in delavnicam.</p>
+          <Outlet context={profile.data} />
         )}
       </main>
     </>

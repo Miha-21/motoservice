@@ -11,6 +11,7 @@ import type {
   NewMotorcycle,
   NewReading,
   NewService,
+  NewServiceType,
   NewUser,
   NewWorkshopAccess,
   NextDue,
@@ -190,6 +191,18 @@ export const deleteService = (id: string, serviceId: string) =>
 
 export const getServiceTypes = () =>
   request<ServiceType[]>('/catalog/service-types');
+
+export const createServiceType = (type: NewServiceType) =>
+  request<ServiceType>('/catalog/service-types', {
+    method: 'POST',
+    body: type,
+  });
+
+export const updateServiceType = (id: string, type: NewServiceType) =>
+  request<ServiceType>(`/catalog/service-types/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: type,
+  });
 
 export const createMotorcycle = (motorcycle: NewMotorcycle) =>
   request<Motorcycle>('/motorcycles', { method: 'POST', body: motorcycle });

@@ -1,4 +1,9 @@
-import type { Motorcycle, NextDue, UserProfile } from '../api/types';
+import type {
+  Motorcycle,
+  NextDue,
+  ServiceType,
+  UserProfile,
+} from '../api/types';
 
 const numbers = new Intl.NumberFormat('sl-SI', {
   maximumFractionDigits: 1,
@@ -40,6 +45,24 @@ export function formatDays(days: number): string {
   const form = plurals.select(days);
   const unit = form === 'one' ? 'dan' : form === 'two' ? 'dneva' : 'dni';
   return `${numbers.format(days)} ${unit}`;
+}
+
+export function formatMonths(months: number): string {
+  const form = plurals.select(months);
+  const unit = { one: 'mesec', two: 'meseca', few: 'meseci' }[form as string];
+  return `${numbers.format(months)} ${unit ?? 'mesecev'}`;
+}
+
+/** Npr. »6.000 km ali 12 mesecev«, brez intervalov prazno. */
+export function formatIntervals(type: ServiceType): string {
+  const { intervalKm, intervalHours, intervalMonths } = type;
+  return [
+    intervalKm !== null && formatKm(intervalKm),
+    intervalHours !== null && formatHours(intervalHours),
+    intervalMonths !== null && formatMonths(intervalMonths),
+  ]
+    .filter(Boolean)
+    .join(' ali ');
 }
 
 /** Npr. »čez 180 km ali 20 dni« oziroma »2 h čez rok«. */

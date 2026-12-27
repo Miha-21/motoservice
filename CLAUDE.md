@@ -260,7 +260,8 @@ Vsak klic razen `auth/*` zahteva `Authorization: Bearer <JWT>`.
 | POST | `/motorcycles/:id/services` | vnos servisa s postavkami | OWNER, WORKSHOP z dostopom | Must |
 | GET | `/motorcycles/:id/schedule` | naslednji posegi s stanjem | OWNER, WORKSHOP z dostopom | Must |
 | GET | `/catalog/service-types` | šifrant vrst posegov | vsi | Must |
-| POST/PUT | `/catalog/service-types` | urejanje šifranta | ADMIN | Could |
+| POST | `/catalog/service-types` | doda vrsto posega | ADMIN | Could |
+| PUT | `/catalog/service-types/:id` | zamenja podatke vrste posega | ADMIN | Could |
 | PUT | `/motorcycles/:id/services/:serviceId` | zamenja podatke servisa | avtor servisa (WORKSHOP 24 ur) | Must |
 | DELETE | `/motorcycles/:id/services/:serviceId` | izbriše servis in njegov vpis števca | avtor servisa (WORKSHOP 24 ur) | Must |
 | GET | `/motorcycles/:id/access` | delavnice z veljavnim dostopom | OWNER | Should |
