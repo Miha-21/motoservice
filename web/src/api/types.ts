@@ -144,3 +144,12 @@ export interface NewWorkshopAccess {
 export interface WorkshopMotorcycle extends MotorcycleListItem {
   accessValidUntil: string;
 }
+
+export interface Reading {
+  id: string;
+  date: string;
+  km: number | null;
+  engineHours: number | null;
+  /** Vpis je nastal s servisom in se ureja z njim. */
+  fromService: boolean;
+}

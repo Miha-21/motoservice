@@ -254,11 +254,16 @@ Vsak klic razen `auth/*` zahteva `Authorization: Bearer <JWT>`.
 | GET | `/motorcycles/:id` | podrobnosti | OWNER, WORKSHOP z dostopom | Must |
 | PATCH | `/motorcycles/:id` | uredi | OWNER | Must |
 | POST | `/motorcycles/:id/readings` | vpis stanja števca | OWNER | Must |
+| GET | `/motorcycles/:id/readings` | vpisi števca, najnovejši prvi | OWNER | Must |
+| DELETE | `/motorcycles/:id/readings/:readingId` | izbriše samostojen vpis števca | OWNER | Must |
 | GET | `/motorcycles/:id/services` | zgodovina, najnovejše prvo | OWNER, WORKSHOP z dostopom | Must |
 | POST | `/motorcycles/:id/services` | vnos servisa s postavkami | OWNER, WORKSHOP z dostopom | Must |
 | GET | `/motorcycles/:id/schedule` | naslednji posegi s stanjem | OWNER, WORKSHOP z dostopom | Must |
 | GET | `/catalog/service-types` | šifrant vrst posegov | vsi | Must |
 | POST/PUT | `/catalog/service-types` | urejanje šifranta | ADMIN | Could |
+| PUT | `/motorcycles/:id/services/:serviceId` | zamenja podatke servisa | avtor servisa (WORKSHOP 24 ur) | Must |
+| DELETE | `/motorcycles/:id/services/:serviceId` | izbriše servis in njegov vpis števca | avtor servisa (WORKSHOP 24 ur) | Must |
+| GET | `/motorcycles/:id/access` | delavnice z veljavnim dostopom | OWNER | Should |
 | POST | `/motorcycles/:id/access` | dostop delavnici do datuma | OWNER | Should |
 | DELETE | `/motorcycles/:id/access/:accessId` | preklic dostopa | OWNER | Should |
 | GET | `/workshop/motorcycles` | motocikli z aktivnim dostopom | WORKSHOP | Should |

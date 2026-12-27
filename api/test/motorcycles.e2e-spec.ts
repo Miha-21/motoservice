@@ -3,6 +3,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import type { ServiceTypeDto } from '../src/catalog/dto/service-type.dto';
 import type { MotorcycleDto } from '../src/motorcycles/dto/motorcycle.dto';
+import type { ReadingListItemDto } from '../src/motorcycles/dto/reading.dto';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createApp } from './create-app';
 import { registerUser, type TestUser } from './register-user';
@@ -78,6 +79,55 @@ describe('Motocikli in šifrant (e2e)', () => {
       expect.objectContaining(detail.body as object),
     );
     await stranger.get('/motorcycles').expect(200).expect([]);
+  });
+
+  it('stanje ob nakupu ne sme biti višje od poznejših vpisov', async () => {
+    const { id } = await addBike({
+      initialKm: 1000,
+      purchaseDate: '2025-01-01',
+    });
+    const path = `/motorcycles/${id}`;
+    for (const [date, km] of [
+      ['2024-06-01', 500],
+      ['2025-06-01', 2000],
+    ]) {
+      await owner.post(`${path}/readings`, { date, km }).expect(201);
+    }
+    const res = await owner.patch(path, { initialKm: 2001 }).expect(400);
+    expect(JSON.stringify(res.body)).toContain('Stanje ob nakupu je višje');
+    // S premaknjenim nakupom bi za nakupom ostal vpis 500 km.
+    await owner.patch(path, { purchaseDate: '2024-05-01' }).expect(400);
+    await owner.patch(path, { initialKm: 2000 }).expect(200);
+    await owner.patch(path, { initialKm: 2000, plate: 'LJ 1' }).expect(200);
+  });
+
+  it('samostojen vpis števca izbriše, vpisa servisa pa ne', async () => {
+    const { id } = await addBike();
+    const path = `/motorcycles/${id}/readings`;
+    await owner.post(path, { date: '2026-01-05', km: 230000 }).expect(201);
+    await owner
+      .post(`/motorcycles/${id}/services`, {
+        date: '2026-01-04',
+        km: 22000,
+        items: [{ serviceTypeId: 'chain' }],
+      })
+      .expect(201);
+
+    const list = (await owner.get(path).expect(200))
+      .body as ReadingListItemDto[];
+    expect(list.map(({ km, fromService }) => [km, fromService])).toEqual([
+      [230000, false],
+      [22000, true],
+    ]);
+    const [typo, fromService] = list.map((reading) => `${path}/${reading.id}`);
+
+    await stranger.get(path).expect(404);
+    await stranger.delete(typo).expect(404);
+    await owner.delete(fromService).expect(400);
+    await owner.delete(typo).expect(204);
+    await owner.delete(typo).expect(404);
+    const detail = await owner.get(`/motorcycles/${id}`).expect(200);
+    expect((detail.body as MotorcycleDto).currentKm).toBe(22000);
   });
 
   it('tuj in neobstoječ motocikel vrneta enak 404', async () => {

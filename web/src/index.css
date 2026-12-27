@@ -351,7 +351,7 @@ fieldset > .fields {
   margin-top: 1.5rem;
 }
 
-.access {
+.row-action {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -359,7 +359,7 @@ fieldset > .fields {
   overflow-wrap: anywhere;
 }
 
-.access button {
+.row-action button {
   flex: none;
 }
 

@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../auth/auth-user';
 import { CurrentUser, Roles } from '../auth/decorators';
@@ -7,7 +17,7 @@ import { NextDueDto } from '../schedule/dto/next-due.dto';
 import { CreateMotorcycleDto } from './dto/create-motorcycle.dto';
 import { CreateReadingDto } from './dto/create-reading.dto';
 import { MotorcycleDto, MotorcycleListItemDto } from './dto/motorcycle.dto';
-import { ReadingDto } from './dto/reading.dto';
+import { ReadingDto, ReadingListItemDto } from './dto/reading.dto';
 import { UpdateMotorcycleDto } from './dto/update-motorcycle.dto';
 import { MotorcyclesService } from './motorcycles.service';
 import { ReadingsService } from './readings.service';
@@ -65,6 +75,26 @@ export class MotorcyclesController {
     @Body() dto: UpdateMotorcycleDto,
   ): Promise<MotorcycleDto> {
     return this.motorcycles.update(user, id, dto);
+  }
+
+  @Get(':id/readings')
+  @ApiOperation({ summary: 'Vpisi števca, najnovejši prvi' })
+  findReadings(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+  ): Promise<ReadingListItemDto[]> {
+    return this.readings.findAll(user, id);
+  }
+
+  @Delete(':id/readings/:readingId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Izbriše samostojen vpis števca' })
+  removeReading(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('readingId') readingId: string,
+  ): Promise<void> {
+    return this.readings.remove(user, id, readingId);
   }
 
   @Post(':id/readings')

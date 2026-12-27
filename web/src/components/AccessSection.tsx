@@ -49,7 +49,7 @@ export function AccessSection({ motorcycleId }: { motorcycleId: string }) {
               {items.map(({ id, workshop, validUntil }) => {
                 const name = workshop.workshopName ?? workshop.email;
                 return (
-                  <li key={id} className="access">
+                  <li key={id} className="row-action">
                     <div>
                       <strong>{name}</strong>
                       <p className="muted">

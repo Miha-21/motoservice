@@ -16,3 +16,8 @@ export class ReadingDto {
   @ApiProperty({ type: Number, nullable: true })
   engineHours: number | null;
 }
+
+export class ReadingListItemDto extends ReadingDto {
+  @ApiProperty({ description: 'Vpis je nastal s servisom.' })
+  fromService: boolean;
+}

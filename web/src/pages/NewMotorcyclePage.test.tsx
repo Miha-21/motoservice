@@ -27,6 +27,7 @@ function setup(path: string, handlers: Record<string, Handler>) {
     'GET /motorcycles/m1': () => ({ body: created }),
     'GET /motorcycles/m1/schedule': () => ({ body: [] }),
     'GET /motorcycles/m1/access': () => ({ body: [] }),
+    'GET /motorcycles/m1/readings': () => ({ body: [] }),
     'GET /motorcycles/m1/services': () => ({ body: [] }),
     ...handlers,
   });
@@ -110,4 +111,31 @@ it('pri vpisu števca pokaže razlog zavrnitve', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Vpiši kilometre ali ure motorja.',
   );
+});
+
+it('izbriše samostojen vpis števca, vpisa servisa pa ne ponudi', async () => {
+  const typo = {
+    id: 'r1',
+    date: '2026-12-20T00:00:00.000Z',
+    km: null,
+    engineHours: 1120,
+    fromService: false,
+  };
+  const service = { ...typo, id: 'r2', engineHours: 95, fromService: true };
+  let readings = [typo, service];
+  vi.stubGlobal('confirm', () => true);
+  setup('/motocikli/m1/stevec', {
+    'GET /motorcycles/m1/readings': () => ({ body: readings }),
+    'DELETE /motorcycles/m1/readings/r1': () => {
+      readings = [service];
+      return { body: null };
+    },
+  });
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Izbriši vpis 1.120 h' }),
+  );
+
+  await expect.poll(() => screen.queryByText('1.120 h')).toBeNull();
+  expect(screen.getByText('95 h')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /^Izbriši/ })).toBeNull();
 });
