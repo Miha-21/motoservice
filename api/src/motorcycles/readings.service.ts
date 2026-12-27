@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateReadingDto } from './dto/create-reading.dto';
 import { ReadingDto } from './dto/reading.dto';
 import { MotorcycleAccessService } from './motorcycle-access.service';
+import { startDateOf } from './start-date';
 
 @Injectable()
 export class ReadingsService {
@@ -36,7 +37,8 @@ export class ReadingsService {
 
   /**
    * Števec se ne vrti nazaj: vpis ne sme biti nižji od starejših in ne višji
-   * od novejših. Tako tipkarska napaka ne pokvari izračuna rokov.
+   * od novejših. Od nakupa dalje ne sme biti nižji niti od začetnega stanja,
+   * starejši servisi prejšnjega lastnika pa so lahko. Tako tipkarska napaka ne pokvari izračuna rokov.
    */
   async assertValid(
     motorcycle: Motorcycle,
@@ -47,6 +49,11 @@ export class ReadingsService {
     }
     if (reading.engineHours != null && !motorcycle.hasHourMeter) {
       throw new BadRequestException('Motocikel nima števca ur.');
+    }
+
+    if (reading.date >= startDateOf(motorcycle)) {
+      assertNotBelowInitial(reading.km, motorcycle.initialKm, 'km');
+      assertNotBelowInitial(reading.engineHours, motorcycle.initialHours, 'h');
     }
 
     const date = new Date(reading.date);
@@ -66,6 +73,18 @@ export class ReadingsService {
       before._max.engineHours,
       after._min.engineHours,
       'h',
+    );
+  }
+}
+
+function assertNotBelowInitial(
+  value: number | null | undefined,
+  initial: number | null,
+  unit: string,
+): void {
+  if (value != null && initial != null && value < initial) {
+    throw new BadRequestException(
+      `Stanje števca je nižje od stanja ob nakupu (${initial} ${unit}).`,
     );
   }
 }

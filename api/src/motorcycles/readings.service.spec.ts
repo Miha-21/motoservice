@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth-user';
-import { Role } from '../generated/prisma/client';
+import { type Motorcycle, Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReadingDto } from './dto/create-reading.dto';
 import { MotorcycleAccessService } from './motorcycle-access.service';
@@ -17,8 +17,21 @@ describe('ReadingsService', () => {
   const user: AuthUser = { id: 'u1', role: Role.OWNER };
 
   type State = { km?: number; engineHours?: number };
-  const setup = (hasHourMeter: boolean, before: State, after: State) => {
-    assertOwner.mockResolvedValue({ id: 'm1', hasHourMeter });
+  const setup = (
+    hasHourMeter: boolean,
+    before: State,
+    after: State,
+    motorcycle: Partial<Motorcycle> = {},
+  ) => {
+    assertOwner.mockResolvedValue({
+      id: 'm1',
+      hasHourMeter,
+      purchaseDate: null,
+      createdAt: new Date('2026-11-01T12:00:00Z'),
+      initialKm: 0,
+      initialHours: null,
+      ...motorcycle,
+    });
     aggregate
       .mockResolvedValueOnce({
         _max: { km: null, engineHours: null, ...before },
@@ -67,6 +80,29 @@ describe('ReadingsService', () => {
     setup(true, before, after);
     await expect(add(reading)).rejects.toThrow(message);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  describe('stanje ob nakupu', () => {
+    const initial = { initialKm: 8000, initialHours: 50 };
+    const purchased = { ...initial, purchaseDate: new Date('2026-12-01') };
+
+    it.each<[string, Partial<Motorcycle>, State]>([
+      ['km na dan nakupa', purchased, { km: 7999 }],
+      ['ure na dan nakupa', purchased, { engineHours: 49.9 }],
+      ['km brez datuma nakupa', initial, { km: 7999 }],
+    ])('zavrne nižje %s', async (_name, motorcycle, reading) => {
+      setup(true, {}, {}, motorcycle);
+      await expect(add(reading)).rejects.toThrow('nižje od stanja ob nakupu');
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('dovoli enako stanje in nižje stanje pred nakupom', async () => {
+      setup(true, {}, {}, purchased);
+      await add({ km: 8000, engineHours: 50 });
+      setup(true, {}, {}, purchased);
+      await add({ date: '2026-11-30', km: 5000 });
+      expect(create).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('zavrne ure za motocikel brez števca ur', async () => {

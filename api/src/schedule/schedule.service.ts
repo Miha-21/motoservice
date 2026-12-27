@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { today, toDateOnly, toLocalDate } from '../common/dates';
+import { today, toDateOnly } from '../common/dates';
 import type { Motorcycle } from '../generated/prisma/client';
+import { startDateOf } from '../motorcycles/start-date';
 import { PrismaService } from '../prisma/prisma.service';
 import { computeSchedule, type NextDue } from './next-due';
 
@@ -39,9 +40,7 @@ export class ScheduleService {
         computeSchedule({
           motorcycle: {
             hasHourMeter: motorcycle.hasHourMeter,
-            startDate: motorcycle.purchaseDate
-              ? toDateOnly(motorcycle.purchaseDate)
-              : toLocalDate(motorcycle.createdAt),
+            startDate: startDateOf(motorcycle),
             initialKm: motorcycle.initialKm,
             initialHours: motorcycle.initialHours,
           },
