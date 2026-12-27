@@ -2,9 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { getMotorcycle, getSchedule, getServices } from '../api/client';
 import type { Service } from '../api/types';
+import { useProfile } from '../auth/useProfile';
+import { AccessSection } from '../components/AccessSection';
 import { DueSummary } from '../components/DueSummary';
 import { QueryResult } from '../components/QueryResult';
 import {
+  displayName,
   formatDate,
   formatMeters,
   formatPrice,
@@ -13,6 +16,7 @@ import {
 
 export function MotorcycleDetailPage() {
   const { id = '' } = useParams();
+  const isOwner = useProfile().role === 'OWNER';
   // Ključi se začnejo z ['motorcycles'], da jih vnos osveži skupaj s seznamom.
   const motorcycle = useQuery({
     queryKey: ['motorcycles', id],
@@ -30,7 +34,7 @@ export function MotorcycleDetailPage() {
   return (
     <>
       <p className="back">
-        <Link to="/">← Moji motocikli</Link>
+        <Link to="/">← {isOwner ? 'Moji motocikli' : 'Motocikli strank'}</Link>
       </p>
       <QueryResult query={motorcycle}>
         {(data) => (
@@ -48,12 +52,16 @@ export function MotorcycleDetailPage() {
               <Link to="nov-servis" className="button primary">
                 Vnesi servis
               </Link>
-              <Link to="stevec" className="button">
-                Vpiši stanje števca
-              </Link>
-              <Link to="uredi" className="button">
-                Uredi
-              </Link>
+              {isOwner && (
+                <>
+                  <Link to="stevec" className="button">
+                    Vpiši stanje števca
+                  </Link>
+                  <Link to="uredi" className="button">
+                    Uredi
+                  </Link>
+                </>
+              )}
             </div>
 
             <section aria-labelledby="schedule">
@@ -91,6 +99,8 @@ export function MotorcycleDetailPage() {
                 }
               </QueryResult>
             </section>
+
+            {isOwner && <AccessSection motorcycleId={id} />}
           </>
         )}
       </QueryResult>
@@ -100,8 +110,6 @@ export function MotorcycleDetailPage() {
 
 function ServiceEntry({ service }: { service: Service }) {
   const { addedBy, items, totalPrice } = service;
-  const author =
-    addedBy.workshopName ?? `${addedBy.firstName} ${addedBy.lastName}`;
 
   return (
     <li>
@@ -110,7 +118,10 @@ function ServiceEntry({ service }: { service: Service }) {
         {totalPrice !== null && <strong>{formatPrice(totalPrice)}</strong>}
       </div>
       <p className="muted">
-        {[formatState(service.km, service.engineHours), `vpis: ${author}`]
+        {[
+          formatState(service.km, service.engineHours),
+          `vpis: ${displayName(addedBy)}`,
+        ]
           .filter(Boolean)
           .join(' · ')}
       </p>

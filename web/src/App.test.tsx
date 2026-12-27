@@ -6,7 +6,12 @@ import { App } from './App';
 import { endSession, getRefreshToken, startSession } from './api/session';
 import { type Handler, mockApi } from './test-api';
 
-const owner = { firstName: 'Ana', lastName: 'Novak', role: 'OWNER' };
+const owner = {
+  firstName: 'Ana',
+  lastName: 'Novak',
+  role: 'OWNER',
+  workshopName: null,
+};
 const motorcycle = {
   id: 'm1',
   make: 'Yamaha',
@@ -121,13 +126,13 @@ describe('seja', () => {
     expect(getRefreshToken()).toBeNull();
   });
 
-  it('delavnici pove, da pogled zanjo še ni na voljo', async () => {
+  it('skrbniku pove, da pogled zanj ni na voljo', async () => {
     startSession({ accessToken: 'a1', refreshToken: 'r1' });
     mockApi({
-      'GET /users/me': requires('a1', { ...owner, role: 'WORKSHOP' }),
+      'GET /users/me': requires('a1', { ...owner, role: 'ADMIN' }),
     });
     renderApp();
 
-    expect(await screen.findByText(/samo lastnikom/)).toBeVisible();
+    expect(await screen.findByText(/lastnikom in delavnicam/)).toBeVisible();
   });
 });

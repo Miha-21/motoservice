@@ -59,6 +59,7 @@ const api = {
   'GET /motorcycles': () => ({ body: [{ ...motorcycle, nextDue: chain }] }),
   'GET /motorcycles/m1': () => ({ body: motorcycle }),
   'GET /motorcycles/m1/schedule': () => ({ body: [chain] }),
+  'GET /motorcycles/m1/access': () => ({ body: [] }),
   'GET /motorcycles/m1/services': () => ({ body: [service] }),
 };
 

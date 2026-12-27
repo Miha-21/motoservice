@@ -35,6 +35,7 @@ function setup(post: (body: unknown) => { status?: number; body: unknown }) {
     }),
     'GET /motorcycles/m1': () => ({ body: motorcycle }),
     'GET /motorcycles/m1/schedule': () => ({ body: [] }),
+    'GET /motorcycles/m1/access': () => ({ body: [] }),
     'GET /motorcycles/m1/services': () => ({ body: services }),
     'GET /catalog/service-types': () => ({ body: [oil, fluid] }),
     'POST /motorcycles/m1/services': ({ body }) => {

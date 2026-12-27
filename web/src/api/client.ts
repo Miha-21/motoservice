@@ -12,11 +12,14 @@ import type {
   NewReading,
   NewService,
   NewUser,
+  NewWorkshopAccess,
   NextDue,
   Service,
   ServiceType,
   Tokens,
   UserProfile,
+  WorkshopAccess,
+  WorkshopMotorcycle,
 } from './types';
 
 const BASE_URL = (
@@ -179,3 +182,22 @@ export const updateMotorcycle = (id: string, motorcycle: NewMotorcycle) =>
     method: 'PATCH',
     body: motorcycle,
   });
+
+export const getAccesses = (id: string) =>
+  request<WorkshopAccess[]>(`${motorcyclePath(id)}/access`);
+
+/** Pri delavnici, ki dostop že ima, zamenja datum. */
+export const grantAccess = (id: string, access: NewWorkshopAccess) =>
+  request<WorkshopAccess>(`${motorcyclePath(id)}/access`, {
+    method: 'POST',
+    body: access,
+  });
+
+export const revokeAccess = (id: string, accessId: string) =>
+  request<void>(`${motorcyclePath(id)}/access/${accessId}`, {
+    method: 'DELETE',
+  });
+
+/** Motocikli, do katerih ima prijavljena delavnica dostop. */
+export const getWorkshopMotorcycles = () =>
+  request<WorkshopMotorcycle[]>('/workshop/motorcycles');
