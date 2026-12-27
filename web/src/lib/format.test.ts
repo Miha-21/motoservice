@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { NextDue } from '../api/types';
-import { formatDays, formatDueAt, formatRemaining } from './format';
+import {
+  formatDays,
+  formatDueAt,
+  formatPrice,
+  formatRemaining,
+} from './format';
 
 const due = (remaining: Partial<NextDue>): NextDue => ({
   serviceTypeId: 'oil-change',
@@ -31,6 +36,10 @@ it.each([
   [5, '5 dni'],
 ])('formatDays(%i) → %s', (days, text) => {
   expect(formatDays(days)).toBe(text);
+});
+
+it('formatPrice loči tisočice', () => {
+  expect(formatPrice(1234.5)).toMatch(/^1\.234,50\s€$/);
 });
 
 it('formatDueAt našteje vse roke', () => {

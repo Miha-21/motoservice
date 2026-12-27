@@ -378,3 +378,7 @@ fieldset > .fields {
   border-color: #8c1d18;
   color: #8c1d18;
 }
+
+.export {
+  margin-top: 0.75rem;
+}
