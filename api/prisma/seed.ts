@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcrypt';
 import { Prisma, PrismaClient, Role } from '../src/generated/prisma/client';
+import { demoHistory, KTM_ID, MT07_ID } from './demo-history';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -110,12 +111,11 @@ async function seedDemo(password: string) {
   );
   await upsertUser('admin@example.com', 'Tine', 'Brezigar', Role.ADMIN);
 
-  const mt07Id = '00000000-0000-4000-8000-000000000001';
   await prisma.motorcycle.upsert({
-    where: { id: mt07Id },
+    where: { id: MT07_ID },
     update: {},
     create: {
-      id: mt07Id,
+      id: MT07_ID,
       ownerId: owner.id,
       make: 'Yamaha',
       model: 'MT-07',
@@ -156,12 +156,11 @@ async function seedDemo(password: string) {
     },
   });
 
-  const ktmId = '00000000-0000-4000-8000-000000000002';
   await prisma.motorcycle.upsert({
-    where: { id: ktmId },
+    where: { id: KTM_ID },
     update: {},
     create: {
-      id: ktmId,
+      id: KTM_ID,
       ownerId: owner.id,
       make: 'KTM',
       model: '350 EXC-F',
@@ -184,6 +183,32 @@ async function seedDemo(password: string) {
       },
     },
   });
+
+  await seedHistory({ owner: owner.id, workshop: workshop.id });
+}
+
+/** Doda samo manjkajoče servise, vnosov uporabnikov ne spreminja. */
+async function seedHistory(authors: { owner: string; workshop: string }) {
+  for (const { id, by, items, note, ...rest } of demoHistory) {
+    const state = { id, ...rest, date: new Date(rest.date) };
+    await prisma.$transaction([
+      prisma.odometerReading.upsert({
+        where: { id },
+        create: state,
+        update: {},
+      }),
+      prisma.service.upsert({
+        where: { id },
+        create: {
+          ...state,
+          note,
+          addedById: authors[by],
+          items: { create: items },
+        },
+        update: {},
+      }),
+    ]);
+  }
 }
 
 async function main() {
