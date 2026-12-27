@@ -42,11 +42,13 @@ export class ApiError extends Error {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  /** Privzeto JSON. */
+  responseType?: 'blob';
 }
 
 async function send<T>(
   path: string,
-  { method = 'GET', body }: RequestOptions,
+  { method = 'GET', body, responseType }: RequestOptions,
   token?: string,
 ): Promise<T> {
   const headers: Record<string, string> = {};
@@ -62,6 +64,10 @@ async function send<T>(
     });
   } catch {
     throw new ApiError(0, ['Strežnik ni dosegljiv. Poskusi znova.']);
+  }
+
+  if (response.ok && responseType === 'blob') {
+    return (await response.blob()) as T;
   }
 
   // Posrednik pred zaledjem lahko ob napaki vrne HTML namesto JSON.
@@ -217,3 +223,7 @@ export const revokeAccess = (id: string, accessId: string) =>
 /** Motocikli, do katerih ima prijavljena delavnica dostop. */
 export const getWorkshopMotorcycles = () =>
   request<WorkshopMotorcycle[]>('/workshop/motorcycles');
+
+/** Zgodovina servisov v datoteki PDF. */
+export const getHistoryPdf = (id: string) =>
+  request<Blob>(`${motorcyclePath(id)}/export.pdf`, { responseType: 'blob' });

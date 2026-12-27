@@ -7,5 +7,6 @@ import { ServicesService } from './services.service';
   imports: [MotorcyclesModule],
   controllers: [ServicesController],
   providers: [ServicesService],
+  exports: [ServicesService],
 })
 export class ServicesModule {}

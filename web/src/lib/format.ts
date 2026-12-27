@@ -7,6 +7,7 @@ const numbers = new Intl.NumberFormat('sl-SI', {
 const prices = new Intl.NumberFormat('sl-SI', {
   style: 'currency',
   currency: 'EUR',
+  useGrouping: 'always',
 });
 // Zaledje vrača datume kot polnoč po UTC, zato jih tako tudi izpišemo.
 const dates = new Intl.DateTimeFormat('sl-SI', {

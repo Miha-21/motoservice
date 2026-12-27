@@ -5,6 +5,7 @@ import type { Service } from '../api/types';
 import { useProfile } from '../auth/useProfile';
 import { AccessSection } from '../components/AccessSection';
 import { DueSummary } from '../components/DueSummary';
+import { ExportButton } from '../components/ExportButton';
 import { QueryResult } from '../components/QueryResult';
 import {
   displayName,
@@ -85,6 +86,7 @@ export function MotorcycleDetailPage() {
 
             <section aria-labelledby="history">
               <h2 id="history">Zgodovina servisov</h2>
+              {isOwner && <ExportButton motorcycle={data} />}
               <QueryResult query={services}>
                 {(items) =>
                   items.length === 0 ? (
