@@ -379,6 +379,202 @@ fieldset > .fields {
   color: #8c1d18;
 }
 
-.export {
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.year {
+  display: inline-grid;
+  gap: 0.25rem;
+  min-width: 8rem;
+  margin-top: 1rem;
+}
+
+.costs-total {
+  margin-top: 1rem;
+  font-size: 1.25rem;
+}
+
+.chart {
+  margin-top: 1rem;
+  padding: 1.5rem 1rem 0.75rem 4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.chart-plot {
+  position: relative;
+  height: 14rem;
+}
+
+.tick {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--line);
+}
+
+.tick span {
+  position: absolute;
+  top: -0.625rem;
+  right: 100%;
+  padding-right: 0.5rem;
+  white-space: nowrap;
+}
+
+.columns,
+.chart-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.columns {
+  position: absolute;
+  inset: 0;
+}
+
+.column {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+
+.column .bar {
+  width: calc(100% - 2px);
+  max-width: 1.5rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+
+.column:hover .bar {
+  opacity: 0.8;
+}
+
+.chart-months {
+  margin-top: 0.375rem;
+  text-align: center;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  margin-bottom: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.tooltip.start {
+  left: 0;
+  transform: none;
+}
+
+.tooltip.end {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.tooltip strong {
+  color: var(--text);
+}
+
+details {
   margin-top: 0.75rem;
+}
+
+summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.data-table {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.25rem 1.5rem 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.data-table tbody th {
+  font-weight: 400;
+}
+
+.data-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.type-costs {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.type-costs tbody th {
+  width: 40%;
+  padding: 0.375rem 1rem 0.375rem 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+/* Prostor na desni je za znesek ob najdaljšem stolpcu. */
+.type-costs td {
+  padding: 0.375rem 6.5rem 0.375rem 0;
+}
+
+.type-bar {
+  display: inline-block;
+  height: 1rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+.type-value {
+  display: inline-block;
+  width: 6rem;
+  margin-right: -6.5rem;
+  padding-left: 0.5rem;
+  white-space: nowrap;
+}
+
+.type-costs td {
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .chart {
+    padding-left: 3.25rem;
+    padding-right: 0.5rem;
+    font-size: 0.6875rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .bar,
+  .type-bar {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
 }
