@@ -173,3 +173,9 @@ export const createReading = (id: string, reading: NewReading) =>
     method: 'POST',
     body: reading,
   });
+
+export const updateMotorcycle = (id: string, motorcycle: NewMotorcycle) =>
+  request<Motorcycle>(motorcyclePath(id), {
+    method: 'PATCH',
+    body: motorcycle,
+  });

@@ -51,6 +51,9 @@ export function MotorcycleDetailPage() {
               <Link to="stevec" className="button">
                 Vpiši stanje števca
               </Link>
+              <Link to="uredi" className="button">
+                Uredi
+              </Link>
             </div>
 
             <section aria-labelledby="schedule">
