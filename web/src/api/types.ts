@@ -117,10 +117,28 @@ export interface NewMotorcycle {
   initialHours: number | null;
 }
 
-/** Vloga je privzeto lastnik. */
 export interface NewUser {
+  role: Exclude<Role, 'ADMIN'>;
+  /** Obvezno za delavnico. */
+  workshopName?: string;
   email: string;
   password: string;
   firstName: string;
   lastName: string;
+}
+
+export interface WorkshopAccess {
+  id: string;
+  /** Zadnji dan dostopa, LLLL-MM-DD. */
+  validUntil: string;
+  workshop: Pick<UserProfile, 'id' | 'email' | 'workshopName'>;
+}
+
+export interface NewWorkshopAccess {
+  workshopEmail: string;
+  validUntil: string;
+}
+
+export interface WorkshopMotorcycle extends MotorcycleListItem {
+  accessValidUntil: string;
 }

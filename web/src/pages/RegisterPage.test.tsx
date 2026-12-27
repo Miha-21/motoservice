@@ -32,7 +32,7 @@ beforeEach(() => endSession());
 it('ustvari račun in uporabnika takoj prijavi', async () => {
   const calls = mockApi({
     'POST /auth/register': ({ body }) => {
-      expect(body).toEqual(user);
+      expect(body).toEqual({ ...user, role: 'OWNER' });
       return { status: 201, body: {} };
     },
     'POST /auth/login': ({ body }) => {

@@ -1,4 +1,4 @@
-import type { Motorcycle, NextDue } from '../api/types';
+import type { Motorcycle, NextDue, UserProfile } from '../api/types';
 
 const numbers = new Intl.NumberFormat('sl-SI', {
   maximumFractionDigits: 1,
@@ -75,3 +75,8 @@ export function formatDueAt(due: NextDue): string {
 /** Današnji datum (LLLL-MM-DD) v istem časovnem pasu, kot ga uporablja zaledje. */
 export const todayIso = () =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Ljubljana' }).format();
+
+/** Ime delavnice oziroma ime in priimek. */
+export const displayName = (
+  user: Pick<UserProfile, 'firstName' | 'lastName' | 'workshopName'>,
+) => user.workshopName ?? `${user.firstName} ${user.lastName}`;

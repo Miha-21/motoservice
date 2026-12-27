@@ -42,6 +42,7 @@ async function openEdit() {
     }),
     'GET /motorcycles/m1': () => ({ body: current }),
     'GET /motorcycles/m1/schedule': () => ({ body: [] }),
+    'GET /motorcycles/m1/access': () => ({ body: [] }),
     'GET /motorcycles/m1/services': () => ({ body: [] }),
     'PATCH /motorcycles/m1': ({ body }) => {
       sent.push(body);

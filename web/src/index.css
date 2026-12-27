@@ -350,3 +350,19 @@ fieldset > .fields {
 .switch {
   margin-top: 1.5rem;
 }
+
+.access {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.access button {
+  flex: none;
+}
+
+.access-form {
+  margin-top: 1rem;
+}

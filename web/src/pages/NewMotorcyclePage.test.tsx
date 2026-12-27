@@ -26,6 +26,7 @@ function setup(path: string, handlers: Record<string, Handler>) {
     'GET /motorcycles': () => ({ body: [] }),
     'GET /motorcycles/m1': () => ({ body: created }),
     'GET /motorcycles/m1/schedule': () => ({ body: [] }),
+    'GET /motorcycles/m1/access': () => ({ body: [] }),
     'GET /motorcycles/m1/services': () => ({ body: [] }),
     ...handlers,
   });

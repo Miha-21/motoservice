@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { login, register } from '../api/client';
 import { useSession } from '../auth/useSession';
@@ -7,6 +7,7 @@ import { SubmitButton } from '../components/SubmitButton';
 
 export function RegisterPage() {
   const session = useSession();
+  const [isWorkshop, setIsWorkshop] = useState(false);
   const submit = useMutation({
     mutationFn: async (form: FormData) => {
       const value = (name: string) => String(form.get(name));
@@ -17,6 +18,9 @@ export function RegisterPage() {
         password,
         firstName: value('firstName'),
         lastName: value('lastName'),
+        ...(isWorkshop
+          ? { role: 'WORKSHOP', workshopName: value('workshopName') }
+          : { role: 'OWNER' }),
       });
       await login(email, password);
     },
@@ -33,6 +37,29 @@ export function RegisterPage() {
     <main className="login">
       <h1>Nov račun</h1>
       <form className="form" onSubmit={onSubmit}>
+        <label>
+          Vrsta računa
+          <select
+            value={isWorkshop ? 'WORKSHOP' : 'OWNER'}
+            onChange={(event) =>
+              setIsWorkshop(event.target.value === 'WORKSHOP')
+            }
+          >
+            <option value="OWNER">Lastnik motocikla</option>
+            <option value="WORKSHOP">Delavnica</option>
+          </select>
+        </label>
+        {isWorkshop && (
+          <label>
+            Ime delavnice
+            <input
+              name="workshopName"
+              autoComplete="organization"
+              maxLength={200}
+              required
+            />
+          </label>
+        )}
         <label>
           Ime
           <input
