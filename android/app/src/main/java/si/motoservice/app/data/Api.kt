@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 @Serializable
 data class LoginRequest(val email: String, val password: String)
@@ -40,6 +41,36 @@ data class Motorcycle(
     val nextDue: NextDue? = null,
 )
 
+@Serializable
+data class ServiceType(val id: String, val name: String, val category: String)
+
+@Serializable
+data class ServiceItem(
+    val id: String,
+    val serviceType: ServiceType,
+    val parts: String? = null,
+    val price: Double? = null,
+)
+
+@Serializable
+data class ServiceAuthor(
+    val firstName: String,
+    val lastName: String,
+    val workshopName: String? = null,
+)
+
+@Serializable
+data class Service(
+    val id: String,
+    val date: String,
+    val km: Int? = null,
+    val engineHours: Double? = null,
+    val note: String? = null,
+    val addedBy: ServiceAuthor,
+    val items: List<ServiceItem>,
+    val totalPrice: Double? = null,
+)
+
 interface MotoApi {
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequest): Tokens
@@ -49,4 +80,10 @@ interface MotoApi {
 
     @GET("motorcycles")
     suspend fun motorcycles(): List<Motorcycle>
+
+    @GET("motorcycles/{id}/schedule")
+    suspend fun schedule(@Path("id") motorcycleId: String): List<NextDue>
+
+    @GET("motorcycles/{id}/services")
+    suspend fun services(@Path("id") motorcycleId: String): List<Service>
 }
