@@ -30,6 +30,7 @@ coverage/
 # Urejevalniki in OS
 .idea/
 .vscode/
+.vs/
 *.iml
 .DS_Store
 Thumbs.db

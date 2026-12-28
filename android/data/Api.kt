@@ -1,0 +1,31 @@
+@Serializable data class LoginRequest(val email: String, val password: String)
+@Serializable data class Tokens(val accessToken: String, val refreshToken: String)
+@Serializable data class RefreshRequest(val refreshToken: String)
+@Serializable data class AccessToken(val accessToken: String)
+
+@Serializable data class NextDue(
+    val serviceTypeId: String,
+    val name: String,
+    val status: String,          // OK, SOON, OVERDUE
+    val remainingKm: Double? = null,
+    val remainingHours: Double? = null,
+    val remainingDays: Double? = null,
+)
+
+@Serializable data class Motorcycle(
+    val id: String,
+    val make: String,
+    val model: String,
+    val year: Int,
+    val plate: String? = null,
+    val hasHourMeter: Boolean,
+    val currentKm: Int,
+    val currentHours: Double? = null,
+    val nextDue: NextDue? = null,
+)
+
+interface MotoApi {
+    @POST("auth/login") suspend fun login(@Body body: LoginRequest): Tokens
+    @POST("auth/refresh") suspend fun refresh(@Body body: RefreshRequest): AccessToken
+    @GET("motorcycles") suspend fun motorcycles(): List<Motorcycle>
+}
