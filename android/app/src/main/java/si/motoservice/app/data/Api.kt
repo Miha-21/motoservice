@@ -1,10 +1,13 @@
 package si.motoservice.app.data
 
 import kotlinx.serialization.Serializable
+import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Streaming
 
 @Serializable
 data class LoginRequest(val email: String, val password: String)
@@ -23,6 +26,7 @@ data class NextDue(
     val serviceTypeId: String,
     val name: String,
     val status: String,   // OK, SOON, OVERDUE
+    val worst: Double = 0.0,   // preostali delež intervala, negativen = čez rok
     val remainingKm: Double? = null,
     val remainingHours: Double? = null,
     val remainingDays: Double? = null,
@@ -39,10 +43,40 @@ data class Motorcycle(
     val currentKm: Int,
     val currentHours: Double? = null,
     val nextDue: NextDue? = null,
+    val vin: String? = null,
+    val accessValidUntil: String? = null,   // samo na seznamu delavnice
 )
 
 @Serializable
-data class ServiceType(val id: String, val name: String, val category: String)
+data class Profile(
+    val email: String,
+    val firstName: String,
+    val lastName: String,
+    val role: String,      // OWNER, WORKSHOP, ADMIN
+    val workshopName: String? = null,
+)
+
+@Serializable
+data class MotorcycleInput(
+    val make: String,
+    val model: String,
+    val year: Int,
+    val hasHourMeter: Boolean,
+    val plate: String? = null,
+    val vin: String? = null,
+    val initialKm: Int? = null,
+    val initialHours: Double? = null,
+)
+
+@Serializable
+data class ServiceType(
+    val id: String,
+    val name: String,
+    val category: String,
+    val intervalKm: Int? = null,
+    val intervalHours: Double? = null,
+    val intervalMonths: Int? = null,
+)
 
 @Serializable
 data class ServiceItem(
@@ -95,6 +129,22 @@ interface MotoApi {
 
     @GET("motorcycles")
     suspend fun motorcycles(): List<Motorcycle>
+
+    @GET("users/me")
+    suspend fun me(): Profile
+
+    @GET("workshop/motorcycles")
+    suspend fun workshopMotorcycles(): List<Motorcycle>
+
+    @POST("motorcycles")
+    suspend fun addMotorcycle(@Body body: MotorcycleInput)
+
+    @PATCH("motorcycles/{id}")
+    suspend fun updateMotorcycle(@Path("id") motorcycleId: String, @Body body: MotorcycleInput)
+
+    @Streaming
+    @GET("motorcycles/{id}/export.pdf")
+    suspend fun exportPdf(@Path("id") motorcycleId: String): ResponseBody
 
     @GET("motorcycles/{id}")
     suspend fun motorcycle(@Path("id") motorcycleId: String): Motorcycle

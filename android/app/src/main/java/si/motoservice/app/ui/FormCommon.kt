@@ -2,12 +2,14 @@ package si.motoservice.app.ui
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
@@ -44,7 +46,7 @@ private fun apiMessage(e: HttpException): String {
 internal fun String.toDecimalOrNull(): Double? = trim().replace(',', '.').toDoubleOrNull()
 
 @Composable
-internal fun DateField(date: LocalDate, onChange: (LocalDate) -> Unit) {
+internal fun DateField(date: LocalDate, modifier: Modifier = Modifier, onChange: (LocalDate) -> Unit) {
     val context = LocalContext.current
     OutlinedButton(
         onClick = {
@@ -59,20 +61,26 @@ internal fun DateField(date: LocalDate, onChange: (LocalDate) -> Unit) {
                     LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
             }.show()
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
+        shape = MaterialTheme.shapes.small,
     ) {
         Text("Datum: " + date.format(DateTimeFormatter.ofPattern("d. M. yyyy")))
     }
 }
 
 @Composable
-internal fun NumberField(value: String, onChange: (String) -> Unit, label: String) {
+internal fun NumberField(
+    value: String,
+    onChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     )
 }
