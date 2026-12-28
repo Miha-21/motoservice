@@ -71,6 +71,21 @@ data class Service(
     val totalPrice: Double? = null,
 )
 
+@Serializable
+data class NewReading(val date: String, val km: Int? = null, val engineHours: Double? = null)
+
+@Serializable
+data class NewServiceItem(val serviceTypeId: String, val parts: String? = null, val price: Double? = null)
+
+@Serializable
+data class NewService(
+    val date: String,
+    val km: Int? = null,
+    val engineHours: Double? = null,
+    val items: List<NewServiceItem>,
+    val note: String? = null,
+)
+
 interface MotoApi {
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequest): Tokens
@@ -80,6 +95,18 @@ interface MotoApi {
 
     @GET("motorcycles")
     suspend fun motorcycles(): List<Motorcycle>
+
+    @GET("motorcycles/{id}")
+    suspend fun motorcycle(@Path("id") motorcycleId: String): Motorcycle
+
+    @GET("catalog/service-types")
+    suspend fun serviceTypes(): List<ServiceType>
+
+    @POST("motorcycles/{id}/readings")
+    suspend fun addReading(@Path("id") motorcycleId: String, @Body body: NewReading)
+
+    @POST("motorcycles/{id}/services")
+    suspend fun addService(@Path("id") motorcycleId: String, @Body body: NewService)
 
     @GET("motorcycles/{id}/schedule")
     suspend fun schedule(@Path("id") motorcycleId: String): List<NextDue>

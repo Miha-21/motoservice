@@ -23,7 +23,11 @@ import si.motoservice.app.data.Motorcycle
 import si.motoservice.app.data.NextDue
 import si.motoservice.app.data.Service
 
-data class MotorcycleDetails(val schedule: List<NextDue>, val services: List<Service>)
+data class MotorcycleDetails(
+    val motorcycle: Motorcycle,
+    val schedule: List<NextDue>,
+    val services: List<Service>,
+)
 
 class MotorcycleDetailViewModel(private val api: MotoApi, private val id: String) : ViewModel() {
     var details by mutableStateOf<MotorcycleDetails?>(null)
@@ -37,9 +41,10 @@ class MotorcycleDetailViewModel(private val api: MotoApi, private val id: String
             details = null
             try {
                 details = coroutineScope {
+                    val motorcycle = async { api.motorcycle(id) }
                     val schedule = async { api.schedule(id) }
                     val services = async { api.services(id) }
-                    MotorcycleDetails(schedule.await(), services.await())
+                    MotorcycleDetails(motorcycle.await(), schedule.await(), services.await())
                 }
             } catch (e: HttpException) {
                 error = "Napaka strežnika (${e.code()})."
@@ -55,6 +60,8 @@ fun MotorcycleDetailScreen(
     api: MotoApi,
     motorcycle: Motorcycle,
     onBack: () -> Unit,
+    onAddReading: (Motorcycle) -> Unit,
+    onAddService: (Motorcycle) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val vm = viewModel(key = motorcycle.id) { MotorcycleDetailViewModel(api, motorcycle.id) }
@@ -66,8 +73,14 @@ fun MotorcycleDetailScreen(
             "${motorcycle.make} ${motorcycle.model}",
             style = MaterialTheme.typography.headlineSmall,
         )
-        val hours = motorcycle.currentHours?.let { "${number(it)} h" }
-        Text(listOfNotNull("${motorcycle.currentKm} km", hours).joinToString(" · "))
+        // Po vpisu je stanje na strežniku novejše od tistega s seznama.
+        val current = vm.details?.motorcycle ?: motorcycle
+        val hours = current.currentHours?.let { "${number(it)} h" }
+        Text(listOfNotNull("${current.currentKm} km", hours).joinToString(" · "))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { onAddReading(current) }) { Text("Vpiši števec") }
+            Button(onClick = { onAddService(current) }) { Text("Dodaj servis") }
+        }
         Spacer(Modifier.height(12.dp))
 
         val details = vm.details
